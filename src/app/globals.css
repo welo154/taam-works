@@ -786,7 +786,7 @@ button:focus-visible {
 
 .idea-media-pair {
   display: flex;
-  gap: 4px;
+  gap: 7px;
   width: 719px;
   background: #000;
 }
@@ -842,7 +842,7 @@ button:focus-visible {
 
 .idea-media-end {
   display: flex;
-  gap: 4px;
+  gap: 7px;
   width: 719px;
   height: 456px;
   background: #000;
@@ -869,7 +869,7 @@ button:focus-visible {
 
 .idea-media-row {
   display: flex;
-  gap: 4px;
+  gap: 7px;
   width: max-content;
   max-width: 719px;
   background: #000;
