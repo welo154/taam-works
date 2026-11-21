@@ -742,7 +742,7 @@ button:focus-visible {
   left: calc(var(--page-inset) + 556px + 65px);
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 7px;
   width: 719px;
   height: auto;
   overflow: visible;
