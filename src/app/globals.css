@@ -15,6 +15,8 @@
 
   --space-section: clamp(4rem, 10vw, 8rem);
   --space-gutter: clamp(1.25rem, 3.5vw, 3.125rem);
+  /* Figma page inset — logo, ©, project copy/media, and rules share this. */
+  --page-inset: 50px;
   --header-offset: 4.5rem;
   --page-width: 1440px;
   --content-max: var(--page-width);
@@ -99,7 +101,7 @@ button:focus-visible {
 .site-logo {
   position: absolute;
   top: 33px;
-  left: max(50px, calc((100% - var(--page-width)) / 2 + 50px));
+  left: max(var(--page-inset), calc((100% - var(--page-width)) / 2 + var(--page-inset)));
   display: flex;
   align-items: flex-start;
   gap: 0.47px;
@@ -506,7 +508,7 @@ button:focus-visible {
 .site-header-year {
   position: absolute;
   top: 35px;
-  right: max(50px, calc((100% - var(--page-width)) / 2 + 50px));
+  right: max(var(--page-inset), calc((100% - var(--page-width)) / 2 + var(--page-inset)));
   margin: 0;
   color: #fbf5d5;
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -737,7 +739,7 @@ button:focus-visible {
 .idea-media {
   position: relative;
   top: 0;
-  left: calc(50px + 556px + 65px);
+  left: calc(var(--page-inset) + 556px + 65px);
   width: 719px;
   height: auto;
   overflow: visible;
@@ -921,7 +923,7 @@ button:focus-visible {
 .idea-copy {
   position: absolute;
   top: 105px;
-  left: 50px;
+  left: var(--page-inset);
 }
 
 .idea-title {
@@ -1045,8 +1047,9 @@ button:focus-visible {
 .idea-rule {
   position: absolute;
   z-index: 2;
-  left: 0;
-  width: 100%;
+  left: var(--page-inset);
+  right: var(--page-inset);
+  width: auto;
   height: 0.3px;
   background: #fbf5d5;
   opacity: 0.4;
@@ -1064,7 +1067,7 @@ button:focus-visible {
 @media (max-width: 1390px) {
   .idea-media {
     left: auto;
-    width: min(719px, calc(100% - 2 * var(--space-gutter)));
+    width: min(719px, calc(100% - 2 * var(--page-inset)));
     margin-inline: auto;
   }
 
@@ -1072,11 +1075,11 @@ button:focus-visible {
     position: relative;
     top: auto;
     left: auto;
-    padding: 32px var(--space-gutter) 0;
+    padding: 32px var(--page-inset) 0;
   }
 
   .idea-next {
-    left: var(--space-gutter);
+    left: var(--page-inset);
     margin-top: 32px;
   }
 
@@ -1120,6 +1123,11 @@ button:focus-visible {
 
   .idea-rule-header {
     top: calc(var(--m) * 108);
+  }
+
+  .idea-rule {
+    left: calc(var(--m) * 24);
+    right: calc(var(--m) * 24);
   }
 
   .works-lead {
@@ -2559,13 +2567,18 @@ html.motion.motion-failed .scroll-word {
 }
 
 /* ── Project page: the text column stays put while the media scrolls ──
-   Two-column layout only (the stacked layout below 1391px is unchanged).
+   Figma 1440 frame: 50px inset | 556 copy | 65 gutter | 719 media | 50px inset.
    The copy is sticky inside .idea-content, so it holds until the last media
    item has scrolled past, then leaves with the page. */
 @media (min-width: 1391px) {
   .idea-content {
     display: grid;
-    grid-template-columns: calc(50px + 556px + 65px) 719px;
+    box-sizing: border-box;
+    width: 100%;
+    padding-inline: var(--page-inset);
+    grid-template-columns: minmax(0, 556px) 719px;
+    column-gap: 65px;
+    justify-content: space-between;
     align-items: start;
   }
 
@@ -2573,6 +2586,8 @@ html.motion.motion-failed .scroll-word {
     grid-column: 2;
     grid-row: 1;
     left: 0;
+    width: 719px;
+    max-width: 100%;
   }
 
   .idea-copy {
@@ -2583,7 +2598,8 @@ html.motion.motion-failed .scroll-word {
        On short windows it rides higher so the tags stay on screen. */
     top: min(64px, calc(100svh - 640px));
     left: auto;
-    margin: 105px 0 40px 50px;
+    margin: 105px 0 40px;
+    max-width: 556px;
   }
 }
 
