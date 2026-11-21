@@ -742,7 +742,7 @@ button:focus-visible {
   left: calc(var(--page-inset) + 556px + 65px);
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 4px;
   width: 719px;
   height: auto;
   overflow: visible;
@@ -786,7 +786,7 @@ button:focus-visible {
 
 .idea-media-pair {
   display: flex;
-  gap: 1px;
+  gap: 4px;
   width: 719px;
   background: #000;
 }
@@ -842,7 +842,7 @@ button:focus-visible {
 
 .idea-media-end {
   display: flex;
-  gap: 1px;
+  gap: 4px;
   width: 719px;
   height: 456px;
   background: #000;
@@ -869,7 +869,7 @@ button:focus-visible {
 
 .idea-media-row {
   display: flex;
-  gap: 1px;
+  gap: 4px;
   width: max-content;
   max-width: 719px;
   background: #000;
