@@ -161,10 +161,15 @@ export function ProjectCase({ project, nextSlug }: ProjectCaseProps) {
                 </>
               ) : null}
             </h1>
-            {year ? (
-              <time className="idea-year" dateTime={year}>
-                {year}
-              </time>
+            {tags || year ? (
+              <p className="idea-meta">
+                <span>{tags}</span>
+                {year ? (
+                  <time className="idea-year" dateTime={year}>
+                    {year}
+                  </time>
+                ) : null}
+              </p>
             ) : null}
           </div>
           <p className="idea-copy-en load-rise" style={{ "--load-i": 1 } as React.CSSProperties}>{project.descriptionEn}</p>
@@ -178,10 +183,9 @@ export function ProjectCase({ project, nextSlug }: ProjectCaseProps) {
               {descriptionAr}
             </p>
           ) : null}
-          {tags || location ? (
-            <p className="idea-tags load-rise" style={{ "--load-i": 3 } as React.CSSProperties}>
-              <span>{tags}</span>
-              {location ? <span>{location}</span> : null}
+          {location ? (
+            <p className="idea-location load-rise" style={{ "--load-i": 3 } as React.CSSProperties}>
+              {location}
             </p>
           ) : null}
         </div>
