@@ -77,7 +77,7 @@ export const LAYOUT_LABELS: Record<ProjectLayout, string> = {
 
 /** Pixel frames from the current Home / Works one-third cards. */
 export const THIRD_CARD_FRAMES: Record<
-  CardHeight,
+  Exclude<CardHeight, "fit">,
   { width: number; height: number }
 > = {
   short: { width: 435, height: 263 },
@@ -89,4 +89,5 @@ export const CARD_HEIGHT_LABELS: Record<CardHeight, string> = {
   short: "Short (landscape)",
   medium: "Medium (square)",
   tall: "Tall (portrait)",
+  fit: "Fit to cover (no crop)",
 };

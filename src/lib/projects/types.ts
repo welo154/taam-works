@@ -1,7 +1,8 @@
 export type ProjectLayout = "third" | "half" | "wide" | "full";
 
 /** Fixed one-third card frames matching the Home / Works compositions. */
-export type CardHeight = "short" | "medium" | "tall";
+/** "fit" sizes the card to the cover's own aspect ratio, so nothing is cropped. */
+export type CardHeight = "short" | "medium" | "tall" | "fit";
 
 export type MediaKind = "image" | "video";
 

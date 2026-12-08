@@ -17,10 +17,19 @@ type ProjectCardProps = {
 
 export function ProjectCard({ project, layout }: ProjectCardProps) {
   const { cover } = project;
+  const cardHeight = project.cardHeight ?? "medium";
   const frame =
-    layout === "third"
-      ? THIRD_CARD_FRAMES[project.cardHeight ?? "medium"]
-      : { width: cover.width, height: cover.height };
+    layout !== "third"
+      ? { width: cover.width, height: cover.height }
+      : cardHeight === "fit"
+        ? // Same column width as the presets, height follows the cover so it is never cropped.
+          {
+            width: THIRD_CARD_FRAMES.tall.width,
+            height: Math.round(
+              (THIRD_CARD_FRAMES.tall.width * cover.height) / cover.width,
+            ),
+          }
+        : THIRD_CARD_FRAMES[cardHeight];
   const labels = project.homeLabels ?? [
     project.title.toUpperCase(),
     project.cardMeta ?? String(project.projectYear),
