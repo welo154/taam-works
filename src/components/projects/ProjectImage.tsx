@@ -16,6 +16,8 @@ type ProjectImageProps = {
   className?: string;
   sizes?: string;
   slug?: string;
+  /** Serve the stored file as-is (no Next.js resize/re-encode). */
+  unoptimized?: boolean;
 };
 
 export function ProjectImage({
@@ -26,6 +28,7 @@ export function ProjectImage({
   className,
   sizes,
   slug,
+  unoptimized = false,
 }: ProjectImageProps) {
   const [failed, setFailed] = useState(false);
   const local = slug ? localCovers[slug] : undefined;
@@ -55,6 +58,7 @@ export function ProjectImage({
       className={className}
       style={{ aspectRatio: `${image.width} / ${image.height}` }}
       sizes={sizes}
+      unoptimized={unoptimized}
       onError={() => setFailed(true)}
     />
   );

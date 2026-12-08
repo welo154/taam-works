@@ -53,6 +53,18 @@ function pickRecorderMime(): "video/mp4" | "video/webm" | null {
   return null;
 }
 
+/** Read a photo's pixel size without touching its bytes. */
+export async function readImageSize(
+  file: File,
+): Promise<{ width: number; height: number }> {
+  const bitmap = await createImageBitmap(file);
+  try {
+    return { width: bitmap.width, height: bitmap.height };
+  } finally {
+    bitmap.close();
+  }
+}
+
 /** Resize and encode photos as WebP (or JPEG) — originals are not uploaded. */
 export async function compressImage(file: File): Promise<CompressedImage> {
   const bitmap = await createImageBitmap(file);
