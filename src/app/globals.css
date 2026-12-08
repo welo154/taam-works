@@ -21,8 +21,11 @@
      header and footer at every width (it used to shrink to 3.5vw). */
   --space-gutter: var(--page-inset);
   --header-offset: 4.5rem;
+  /* Figma frame width. Fixed-size art (hero, wordmark, studio intro) stays
+     centred on it; edges, covers and grids run to the 50px margins at any
+     screen width instead of stopping at 1440px. */
   --page-width: 1440px;
-  --content-max: var(--page-width);
+  --content-max: 100%;
   --radius-cta: 10px;
   --hero-stage-w: 951;
   --hero-stage-h: 349;
@@ -91,7 +94,7 @@ button:focus-visible {
 
 .site-frame {
   width: 100%;
-  max-width: var(--page-width);
+  max-width: none;
   margin-inline: auto;
   min-height: 100%;
 }
@@ -104,7 +107,7 @@ button:focus-visible {
 .site-logo {
   position: absolute;
   top: 33px;
-  left: max(var(--page-inset), calc((100% - var(--page-width)) / 2 + var(--page-inset)));
+  left: var(--page-inset);
   display: flex;
   align-items: flex-start;
   gap: 0.47px;
@@ -431,9 +434,8 @@ button:focus-visible {
 }
 
 .works-page .site-shell {
-  /* The 1340px grid of the 1440 frame, centred like the header and home page,
-     so the left and right margins always match. */
-  width: min(1340px, calc(100% - 2 * var(--space-gutter)));
+  /* Full width between the page margins, like the header and footer. */
+  width: calc(100% - 2 * var(--space-gutter));
   max-width: none;
   margin-top: 152px;
   margin-inline: auto;
@@ -511,7 +513,7 @@ button:focus-visible {
 .site-header-year {
   position: absolute;
   top: 35px;
-  right: max(var(--page-inset), calc((100% - var(--page-width)) / 2 + var(--page-inset)));
+  right: var(--page-inset);
   margin: 0;
   color: #fbf5d5;
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -662,7 +664,7 @@ button:focus-visible {
 
 .site-footer-cluster {
   position: absolute;
-  left: max(var(--page-inset), calc((100% - var(--page-width)) / 2 + var(--page-inset)));
+  left: var(--page-inset);
   bottom: 34px;
   display: flex;
   align-items: flex-start;
@@ -671,7 +673,7 @@ button:focus-visible {
 
 .site-footer-copy {
   position: absolute;
-  right: max(var(--page-inset), calc((100% - var(--page-width)) / 2 + var(--page-inset)));
+  right: var(--page-inset);
   bottom: 63px;
   margin: 0;
   text-transform: uppercase;
@@ -1815,10 +1817,9 @@ button:focus-visible {
 .services-track {
   /* One design pixel. Cards are drawn at 485x564 and scale down on phones. */
   --u: min(1px, 82vw / 485);
-  --services-inset: max(
-    var(--space-gutter),
-    calc((100% - 1440px) / 2 + 56px)
-  );
+  /* First card starts on the page margin; the row runs on to the screen
+     edge so the cards read as one continuous strip. */
+  --services-inset: var(--space-gutter);
   display: flex;
   column-gap: calc(30 * var(--u));
   overflow-x: auto;
