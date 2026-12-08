@@ -21,6 +21,8 @@ export type StudioProject = {
   year: number;
   descriptionEn: string;
   descriptionAr: string;
+  /** Place shown beside the tags, e.g. "Amman, Jordan". */
+  location?: string;
   tags: string[];
   cover: StudioAsset;
   rows: StudioRow[];

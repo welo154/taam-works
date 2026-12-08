@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ProjectEditor } from "@/app/admin/(panel)/projects/ProjectEditor";
 import {
   cardHeightColumnApplied,
+  locationColumnApplied,
   comingSoonColumnApplied,
   loadProjects,
   migrationApplied,
@@ -53,12 +54,13 @@ export default async function EditProjectPage({
 }) {
   const { id } = await params;
   if (!UUID.test(id)) notFound();
-  const [[loaded], migrated, comingSoonReady, cardHeightReady] =
+  const [[loaded], migrated, comingSoonReady, cardHeightReady, locationReady] =
     await Promise.all([
       loadProjects(`id=eq.${id}`),
       migrationApplied(),
       comingSoonColumnApplied(),
       cardHeightColumnApplied(),
+      locationColumnApplied(),
     ]);
   if (!loaded) notFound();
 
@@ -96,6 +98,7 @@ export default async function EditProjectPage({
         migrated={migrated}
         comingSoonReady={comingSoonReady}
         cardHeightReady={cardHeightReady}
+        locationReady={locationReady}
         initial={{
           id: row.id,
           isNew: false,
@@ -105,6 +108,7 @@ export default async function EditProjectPage({
           year: row.project_year,
           descriptionEn: row.description ?? "",
           descriptionAr: row.description_ar ?? "",
+          location: row.location ?? "",
           tags: row.tags ?? [],
           cardMeta: row.card_meta ?? "",
           status: row.status,

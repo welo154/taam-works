@@ -744,11 +744,11 @@ button:focus-visible {
 .idea-media {
   position: relative;
   top: 0;
-  left: calc(var(--page-inset) + 556px + 65px);
+  left: calc(var(--page-inset) + 435px + 63px);
   display: flex;
   flex-direction: column;
   gap: 7px;
-  width: 719px;
+  width: 843px;
   height: auto;
   overflow: visible;
   background: #000;
@@ -764,7 +764,7 @@ button:focus-visible {
   display: block;
   width: 719px;
   height: 466px;
-  margin-top: 42px;
+  margin-top: 30px;
   aspect-ratio: 54 / 35;
   object-fit: cover;
 }
@@ -869,14 +869,14 @@ button:focus-visible {
 }
 
 .idea-media-lead {
-  margin-top: 42px;
+  margin-top: 30px;
 }
 
 .idea-media-row {
   display: flex;
   gap: 7px;
   width: max-content;
-  max-width: 719px;
+  max-width: 843px;
   background: #000;
 }
 
@@ -937,16 +937,28 @@ button:focus-visible {
 
 .idea-copy {
   position: absolute;
-  top: 105px;
+  top: 97px;
   left: var(--page-inset);
+  width: 435px;
+}
+
+/* Figma "Project": bilingual title on the left, full year on the right edge
+   of the 435px copy column, sharing one baseline. No leader line. */
+.idea-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
 }
 
 .idea-title {
-  position: relative;
-  display: inline-flex;
-  align-items: baseline;
+  min-width: 0;
   margin: 0;
   color: #fbf5d5;
+  font-family: var(--font-acumin), "Acumin Pro", "Segoe UI", sans-serif;
+  /* Sets the word space between the English and Arabic titles. */
+  font-size: 32px;
   font-style: normal;
   font-weight: 400;
   line-height: normal;
@@ -954,32 +966,18 @@ button:focus-visible {
 
 .idea-title-en {
   font-family: var(--font-acumin), "Acumin Pro", "Segoe UI", sans-serif;
-  font-size: 32px;
+  font-size: 64px;
 }
 
 .idea-title-ar {
   font-family: var(--font-ko), "KO Sans", "Segoe UI", sans-serif;
-  font-size: 24px;
+  font-size: 48px;
   font-weight: 400;
 }
 
-.idea-leader {
-  position: absolute;
-  top: 9px;
-  left: calc(100% + 10px);
-  color: #fbf5d5;
-  font-family: var(--font-acumin), "Acumin Pro", "Segoe UI", sans-serif;
-  font-size: 15px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: normal;
-  white-space: nowrap;
-}
 
 .idea-year {
-  position: absolute;
-  top: 0;
-  left: calc(100% + 354px);
+  flex: none;
   color: #fbf5d5;
   font-family: var(--font-acumin), "Acumin Pro", "Segoe UI", sans-serif;
   font-size: 24px;
@@ -999,26 +997,30 @@ button:focus-visible {
 }
 
 .idea-copy-en {
-  width: 556px;
-  margin-top: 32px;
+  width: 100%;
+  margin-top: 12px;
   font-family: var(--font-acumin), "Acumin Pro", "Segoe UI", sans-serif;
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 400;
 }
 
 .idea-copy-ar {
-  width: 547px;
-  margin-top: 22px;
+  width: 100%;
+  margin-top: 38px;
   font-family: var(--font-ko), "KO Sans", "Segoe UI", sans-serif;
-  font-size: 22px;
+  font-size: 19px;
   font-weight: 300;
   text-align: right;
 }
 
 .idea-tags {
-  margin-top: 62px;
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  max-width: 427px;
+  margin-top: 82px;
   font-family: var(--font-acumin), "Acumin Pro", "Segoe UI", sans-serif;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 400;
   opacity: 0.7;
 }
@@ -1102,27 +1104,8 @@ button:focus-visible {
     position: relative;
     top: auto;
     left: auto;
+    width: auto;
     padding: 32px var(--page-inset) 0;
-  }
-
-  .idea-title {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: baseline;
-    column-gap: 0.75em;
-    width: 100%;
-  }
-
-  .idea-leader {
-    position: static;
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow: hidden;
-  }
-
-  .idea-year {
-    position: static;
-    flex: none;
   }
 
   .idea-copy-en,
@@ -1135,68 +1118,68 @@ button:focus-visible {
     left: var(--page-inset);
     margin-top: 32px;
   }
+}
 
-  /* Every media row scales with the column instead of keeping its 719px
-     desktop size, so nothing spills past the right margin. */
-  .idea-media > * {
-    width: 100% !important;
-    max-width: 100% !important;
-    height: auto !important;
-  }
+/* Every media row scales with the media column (843px in Figma, narrower
+   below 1440), so nothing spills past the right margin. */
+.idea-media > * {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+}
 
-  .idea-media-video {
-    aspect-ratio: 718 / 928;
-  }
+.idea-media-video {
+  aspect-ratio: 718 / 928;
+}
 
-  .idea-media-pair,
-  .idea-media-end,
-  .idea-media-row {
-    display: flex;
-    flex-direction: row;
-    align-items: flex-start;
-  }
+.idea-media-pair,
+.idea-media-end,
+.idea-media-row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+}
 
-  .idea-media-pair > *,
-  .idea-media-end > *,
-  .idea-media-row > * {
-    flex: var(--asset-w, 1) 0 0;
-    width: 0 !important;
-    min-width: 0;
-    max-width: none !important;
-    height: auto !important;
-  }
+.idea-media-pair > *,
+.idea-media-end > *,
+.idea-media-row > * {
+  flex: var(--asset-w, 1) 0 0;
+  width: 0 !important;
+  min-width: 0;
+  max-width: none !important;
+  height: auto !important;
+}
 
-  .idea-media-pair-left {
-    flex-grow: 359;
-    aspect-ratio: 359 / 479;
-  }
+.idea-media-pair-left {
+  flex-grow: 359;
+  aspect-ratio: 359 / 479;
+}
 
-  .idea-media-pair-right {
-    flex-grow: 360;
-    aspect-ratio: 360 / 479;
-  }
+.idea-media-pair-right {
+  flex-grow: 360;
+  aspect-ratio: 360 / 479;
+}
 
-  .idea-media-badge {
-    flex-grow: 364.93;
-    aspect-ratio: 364.93 / 456;
-  }
+.idea-media-badge {
+  flex-grow: 364.93;
+  aspect-ratio: 364.93 / 456;
+}
 
-  .idea-media-loop {
-    flex-grow: 353.058;
-    aspect-ratio: 353.058 / 456;
-  }
+.idea-media-loop {
+  flex-grow: 353.058;
+  aspect-ratio: 353.058 / 456;
 }
 
 /* Laptops keep the Figma two-column case study (copy | media), scaled from
-   the 1440 frame's 556 : 719 split, with the 50px inset on both sides. */
+   the 1440 frame's 435 : 843 split, with the 50px inset on both sides. */
 @media (min-width: 1024px) and (max-width: 1390px) {
   .idea-content {
     display: grid;
     box-sizing: border-box;
     width: 100%;
     padding-inline: var(--page-inset);
-    grid-template-columns: minmax(0, 556fr) minmax(0, 719fr);
-    column-gap: clamp(32px, 4.5vw, 65px);
+    grid-template-columns: minmax(0, 435fr) minmax(0, 843fr);
+    column-gap: clamp(32px, 4.5vw, 63px);
     align-items: start;
   }
 
@@ -1211,7 +1194,7 @@ button:focus-visible {
     grid-column: 1;
     grid-row: 1;
     top: min(64px, calc(100svh - 640px));
-    margin: 105px 0 40px;
+    margin: 97px 0 40px;
     padding: 0;
   }
 }
@@ -1597,34 +1580,16 @@ button:focus-visible {
     padding: calc(var(--m) * 74) calc(var(--m) * 24) 0;
   }
 
-  .idea-title {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: baseline;
-    column-gap: 0.75em;
-    width: 100%;
+  .idea-heading {
+    gap: calc(var(--m) * 16);
   }
 
-  .idea-leader {
-    display: block;
-    position: static;
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    color: #fbf5d5;
-    font-family: var(--font-acumin), "Acumin Pro", "Segoe UI", sans-serif;
-    font-size: calc(var(--m) * 15);
-    font-style: normal;
-    font-weight: 400;
-    line-height: normal;
-    white-space: nowrap;
+  .idea-title {
+    font-size: calc(var(--m) * 16);
   }
 
   .idea-year {
-    position: static;
-    margin-left: 0;
-    flex: none;
-    font-size: calc(var(--m) * 24);
+    font-size: calc(var(--m) * 20);
   }
 
   .idea-title-en {
@@ -1653,6 +1618,8 @@ button:focus-visible {
   }
 
   .idea-tags {
+    max-width: none;
+    gap: calc(var(--m) * 16);
     margin-top: calc(var(--m) * 50);
     color: #fbf5d5;
     font-family: var(--font-acumin), "Acumin Pro", "Segoe UI", sans-serif;
@@ -2688,7 +2655,7 @@ html.motion.motion-failed .scroll-word {
 }
 
 /* ── Project page: the text column stays put while the media scrolls ──
-   Figma 1440 frame: 50px inset | 556 copy | 65 gutter | 719 media | 50px inset.
+   Figma 1440 frame: 50px inset | 435 copy | 63 gutter | 843 media | 50px inset.
    The copy is sticky inside .idea-content, so it holds until the last media
    item has scrolled past, then leaves with the page. */
 @media (min-width: 1391px) {
@@ -2697,8 +2664,8 @@ html.motion.motion-failed .scroll-word {
     box-sizing: border-box;
     width: 100%;
     padding-inline: var(--page-inset);
-    grid-template-columns: minmax(0, 556px) 719px;
-    column-gap: 65px;
+    grid-template-columns: minmax(0, 435px) 843px;
+    column-gap: 63px;
     justify-content: space-between;
     align-items: start;
   }
@@ -2707,7 +2674,7 @@ html.motion.motion-failed .scroll-word {
     grid-column: 2;
     grid-row: 1;
     left: 0;
-    width: 719px;
+    width: 843px;
     max-width: 100%;
   }
 
@@ -2715,12 +2682,13 @@ html.motion.motion-failed .scroll-word {
     position: sticky;
     grid-column: 1;
     grid-row: 1;
-    /* Starts where Figma places it (105px down), then rests near the top.
+    /* Starts where Figma places it (97px below the header), then rests near the top.
        On short windows it rides higher so the tags stay on screen. */
     top: min(64px, calc(100svh - 640px));
     left: auto;
-    margin: 105px 0 40px;
-    max-width: 556px;
+    margin: 97px 0 40px;
+    width: auto;
+    max-width: 435px;
   }
 }
 
@@ -2739,21 +2707,6 @@ html.motion .idea-media > .is-in {
   opacity: 1;
   translate: 0 0;
   scale: 1;
-}
-
-/* The dotted leader draws itself from the title to the year. */
-@keyframes idea-leader-draw {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-.idea-leader {
-  animation: idea-leader-draw 1.2s cubic-bezier(0.3, 0.7, 0.2, 1) 0.35s both;
 }
 
 .idea-year {
@@ -2778,7 +2731,6 @@ html.motion .idea-media > .is-in {
     transition: none;
   }
 
-  .idea-leader,
   .idea-year {
     animation: none;
   }

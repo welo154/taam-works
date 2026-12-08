@@ -6,6 +6,7 @@ import { fixtureProjects } from "@/content/fixtures/projects";
 import { isAdmin } from "@/lib/admin-session";
 import {
   cardHeightColumnApplied,
+  locationColumnApplied,
   comingSoonColumnApplied,
   loadProjects,
   migrationApplied,
@@ -185,6 +186,9 @@ async function saveProjectUnsafe(input: EditorProject): Promise<SaveResult> {
   }
   if (await cardHeightColumnApplied()) {
     fields.card_height = pickCardHeight(input.cardHeight);
+  }
+  if (await locationColumnApplied()) {
+    fields.location = (input.location ?? "").trim();
   }
 
   let slug: string;
