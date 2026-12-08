@@ -14,9 +14,12 @@
   --foreground: var(--cream);
 
   --space-section: clamp(4rem, 10vw, 8rem);
-  --space-gutter: clamp(1.25rem, 3.5vw, 3.125rem);
-  /* Figma page inset — logo, ©, project copy/media, and rules share this. */
+  /* Figma page inset — logo, ©, project copy/media, and rules share this.
+     Left and right margins are always equal: 50px in the 1440 frame. */
   --page-inset: 50px;
+  /* Content gutter = the same inset, so body content lines up with the
+     header and footer at every width (it used to shrink to 3.5vw). */
+  --space-gutter: var(--page-inset);
   --header-offset: 4.5rem;
   --page-width: 1440px;
   --content-max: var(--page-width);
@@ -659,7 +662,7 @@ button:focus-visible {
 
 .site-footer-cluster {
   position: absolute;
-  left: max(50px, calc((100% - var(--page-width)) / 2 + 50px));
+  left: max(var(--page-inset), calc((100% - var(--page-width)) / 2 + var(--page-inset)));
   bottom: 34px;
   display: flex;
   align-items: flex-start;
@@ -668,7 +671,7 @@ button:focus-visible {
 
 .site-footer-copy {
   position: absolute;
-  right: max(50px, calc((100% - var(--page-width)) / 2 + 50px));
+  right: max(var(--page-inset), calc((100% - var(--page-width)) / 2 + var(--page-inset)));
   bottom: 63px;
   margin: 0;
   text-transform: uppercase;
@@ -1074,11 +1077,23 @@ button:focus-visible {
   display: none;
 }
 
+/* Below the full 1440 layout the case study keeps the Figma page inset
+   (50px) on both sides: the media and copy never sit inside or outside the
+   margins that the logo, ©2026 and footer use. */
 @media (max-width: 1390px) {
+  .idea-content {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .idea-copy {
+    order: -1;
+  }
+
   .idea-media {
     left: auto;
-    width: min(719px, calc(100% - 2 * var(--page-inset)));
-    margin-inline: auto;
+    width: auto;
+    margin-inline: var(--page-inset);
   }
 
   .idea-copy {
@@ -1088,21 +1103,114 @@ button:focus-visible {
     padding: 32px var(--page-inset) 0;
   }
 
+  .idea-title {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: baseline;
+    column-gap: 0.75em;
+    width: 100%;
+  }
+
+  .idea-leader {
+    position: static;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .idea-year {
+    position: static;
+    flex: none;
+  }
+
+  .idea-copy-en,
+  .idea-copy-ar {
+    width: auto;
+    max-width: 100%;
+  }
+
   .idea-next {
     left: var(--page-inset);
     margin-top: 32px;
   }
 
-  .idea-media-photo,
-  .idea-media-video,
-  .idea-media-logo,
-  .idea-media-shirts,
-  .idea-media-main,
-  .idea-media-posters,
+  /* Every media row scales with the column instead of keeping its 719px
+     desktop size, so nothing spills past the right margin. */
+  .idea-media > * {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
+  .idea-media-video {
+    aspect-ratio: 718 / 928;
+  }
+
   .idea-media-pair,
-  .idea-media-end {
+  .idea-media-end,
+  .idea-media-row {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .idea-media-pair > *,
+  .idea-media-end > *,
+  .idea-media-row > * {
+    flex: var(--asset-w, 1) 0 0;
+    width: 0 !important;
+    min-width: 0;
+    max-width: none !important;
+    height: auto !important;
+  }
+
+  .idea-media-pair-left {
+    flex-grow: 359;
+    aspect-ratio: 359 / 479;
+  }
+
+  .idea-media-pair-right {
+    flex-grow: 360;
+    aspect-ratio: 360 / 479;
+  }
+
+  .idea-media-badge {
+    flex-grow: 364.93;
+    aspect-ratio: 364.93 / 456;
+  }
+
+  .idea-media-loop {
+    flex-grow: 353.058;
+    aspect-ratio: 353.058 / 456;
+  }
+}
+
+/* Laptops keep the Figma two-column case study (copy | media), scaled from
+   the 1440 frame's 556 : 719 split, with the 50px inset on both sides. */
+@media (min-width: 1024px) and (max-width: 1390px) {
+  .idea-content {
+    display: grid;
+    box-sizing: border-box;
     width: 100%;
-    height: auto;
+    padding-inline: var(--page-inset);
+    grid-template-columns: minmax(0, 556fr) minmax(0, 719fr);
+    column-gap: clamp(32px, 4.5vw, 65px);
+    align-items: start;
+  }
+
+  .idea-media {
+    grid-column: 2;
+    grid-row: 1;
+    margin-inline: 0;
+  }
+
+  .idea-copy {
+    position: sticky;
+    grid-column: 1;
+    grid-row: 1;
+    top: min(64px, calc(100svh - 640px));
+    margin: 105px 0 40px;
+    padding: 0;
   }
 }
 
@@ -1120,6 +1228,8 @@ button:focus-visible {
 @media (max-width: 767px) {
   :root {
     --m: calc(100vw / 437);
+    /* Figma mobile frame (437 wide): 24px margins on both sides. */
+    --space-gutter: calc(var(--m) * 24);
   }
 
   .site-header {
@@ -1553,7 +1663,7 @@ button:focus-visible {
 
   .idea-media {
     left: auto;
-    width: calc(var(--m) * 392);
+    width: calc(100% - var(--m) * 48);
     max-width: 100%;
     height: calc(var(--m) * 755);
     margin: calc(var(--m) * 50) auto 0;
