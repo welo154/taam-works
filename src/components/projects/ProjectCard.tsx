@@ -18,18 +18,23 @@ type ProjectCardProps = {
 export function ProjectCard({ project, layout }: ProjectCardProps) {
   const { cover } = project;
   const cardHeight = project.cardHeight ?? "medium";
+  const preset = THIRD_CARD_FRAMES[cardHeight];
+  // A tall card with a portrait video cover keeps the column width but takes
+  // the video's own height, so the video is never cropped.
+  const fitsVideo =
+    layout === "third" &&
+    cardHeight === "tall" &&
+    cover.kind === "video" &&
+    cover.height > cover.width;
   const frame =
     layout !== "third"
       ? { width: cover.width, height: cover.height }
-      : cardHeight === "fit"
-        ? // Same column width as the presets, height follows the cover so it is never cropped.
-          {
-            width: THIRD_CARD_FRAMES.tall.width,
-            height: Math.round(
-              (THIRD_CARD_FRAMES.tall.width * cover.height) / cover.width,
-            ),
+      : fitsVideo
+        ? {
+            width: preset.width,
+            height: Math.round((preset.width * cover.height) / cover.width),
           }
-        : THIRD_CARD_FRAMES[cardHeight];
+        : preset;
   const labels = project.homeLabels ?? [
     project.title.toUpperCase(),
     project.cardMeta ?? String(project.projectYear),

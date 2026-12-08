@@ -9,7 +9,7 @@ import type {
   ProjectStatus,
 } from "@/lib/projects/types";
 
-const CARD_HEIGHTS: CardHeight[] = ["short", "medium", "tall", "fit"];
+const CARD_HEIGHTS: CardHeight[] = ["short", "medium", "tall"];
 
 function asCardHeight(value: string | null | undefined): CardHeight {
   return CARD_HEIGHTS.includes(value as CardHeight)

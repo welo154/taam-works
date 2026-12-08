@@ -642,7 +642,7 @@ export function ProjectEditor({
                 <span className="mt-1 block text-xs font-normal text-neutral-500">
                   Matches the three frames already used on Home and Works: short
                   landscape, medium square, tall portrait. Cover media is cropped
-                  to fit. Fit to cover uses the cover&apos;s own shape instead.
+                  to fit. A portrait video on a tall card keeps its own shape.
                 </span>
               </label>
             ) : null}

@@ -14,7 +14,7 @@ import type { EditorMedia, EditorRow } from "@/lib/projects/editor-types";
 import type { CardHeight } from "@/lib/projects/types";
 import { publicMediaUrl } from "@/lib/supabase/rest";
 
-const CARD_HEIGHTS: CardHeight[] = ["short", "medium", "tall", "fit"];
+const CARD_HEIGHTS: CardHeight[] = ["short", "medium", "tall"];
 
 function asCardHeight(value: string | null | undefined): CardHeight {
   return CARD_HEIGHTS.includes(value as CardHeight)
