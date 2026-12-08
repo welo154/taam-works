@@ -112,6 +112,8 @@ export function ProjectCard({ project, layout }: ProjectCardProps) {
               slug={project.slug}
               className="w-full object-cover transition-opacity duration-300 group-hover:opacity-90"
               sizes={sizes}
+              // Covers are shown exactly as uploaded, at full quality.
+              unoptimized
             />
           )}
         </div>

@@ -12,7 +12,12 @@ import {
   type EditorMedia,
   type EditorProject,
 } from "@/lib/projects/editor-types";
-import { compressImage, compressVideo, readVideoInfo } from "@/lib/projects/compress-media";
+import {
+  compressImage,
+  compressVideo,
+  readImageSize,
+  readVideoInfo,
+} from "@/lib/projects/compress-media";
 import {
   btnGhost,
   btnPrimary,
@@ -90,9 +95,28 @@ async function uploadFile(
   alt: string,
   onPhase: (phase: "compressing" | "uploading", progress: number) => void,
   onPreview: (url: string) => void,
+  options: { original?: boolean } = {},
 ): Promise<EditorMedia> {
   if (file.size > MAX_UPLOAD_BYTES) {
     throw new Error("This file is larger than 50 MB.");
+  }
+  if (IMAGE_TYPES[file.type] && options.original) {
+    // Covers keep the exact file that was uploaded: no resize, no re-encode.
+    onPhase("compressing", 0.15);
+    const size = await readImageSize(file);
+    onPhase("uploading", 0);
+    const path = await sendToStorage(projectId, file, file.type, (progress) =>
+      onPhase("uploading", progress),
+    );
+    return {
+      path,
+      kind: "image",
+      mime: file.type,
+      size: file.size,
+      alt,
+      width: size.width,
+      height: size.height,
+    };
   }
   if (IMAGE_TYPES[file.type]) {
     onPhase("compressing", 0.15);
@@ -304,7 +328,7 @@ export function ProjectEditor({
     );
   }
 
-  function startUpload(file: File): Slot {
+  function startUpload(file: File, options: { original?: boolean } = {}): Slot {
     const slot: Slot = {
       key: newKey(),
       name: file.name,
@@ -319,6 +343,7 @@ export function ProjectEditor({
       altBase,
       (phase, progress) => patchSlot(slot.key, { state: phase, progress }),
       (preview) => patchSlot(slot.key, { preview }),
+      options,
     )
       .then((media) => patchSlot(slot.key, { state: "ready", progress: 1, media }))
       .catch((reason: unknown) =>
@@ -577,7 +602,7 @@ export function ProjectEditor({
               hidden
               onChange={(event) => {
                 const file = event.target.files?.[0];
-                if (file) setCover(startUpload(file));
+                if (file) setCover(startUpload(file, { original: true }));
                 event.target.value = "";
               }}
             />
