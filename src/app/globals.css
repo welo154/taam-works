@@ -953,21 +953,34 @@ button:focus-visible {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 24px;
+  gap: 32px;
   width: 100%;
-  /* Figma: caption top sits 73px below the 77px title line box. */
-  margin: -4px 0 0;
+  margin: 2px 0 0;
   color: #fbf5d5;
   font-family: var(--font-acumin), "Acumin Pro", "Segoe UI", sans-serif;
   font-size: 15px;
   font-style: normal;
   font-weight: 400;
-  line-height: normal;
+  /* Long category lists wrap onto an evenly spaced second line. */
+  line-height: 1.4;
   text-transform: uppercase;
   opacity: 0.7;
 }
 
+.idea-meta > span {
+  flex: 0 1 340px;
+  min-width: 0;
+  text-wrap: balance;
+}
+
+/* English and Arabic titles each keep their own line box, so a long title
+   that wraps stacks with clear space instead of the two scripts colliding. */
 .idea-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.3em;
+  row-gap: 2px;
   min-width: 0;
   margin: 0;
   color: #fbf5d5;
@@ -982,12 +995,26 @@ button:focus-visible {
 .idea-title-en {
   font-family: var(--font-acumin), "Acumin Pro", "Segoe UI", sans-serif;
   font-size: 64px;
+  line-height: 1.1;
 }
 
 .idea-title-ar {
   font-family: var(--font-ko), "KO Sans", "Segoe UI", sans-serif;
   font-size: 48px;
   font-weight: 400;
+  line-height: 1.5;
+}
+
+/* Laptops: the copy column is narrower than 435px, so the title scales
+   with it and a two-word name still fits on one line. */
+@media (min-width: 768px) and (max-width: 1390px) {
+  .idea-title-en {
+    font-size: clamp(44px, 4.45vw, 64px);
+  }
+
+  .idea-title-ar {
+    font-size: clamp(34px, 3.34vw, 48px);
+  }
 }
 
 
@@ -1589,8 +1616,8 @@ button:focus-visible {
   }
 
   .idea-meta {
-    gap: calc(var(--m) * 16);
-    margin-top: calc(var(--m) * 2);
+    gap: calc(var(--m) * 20);
+    margin-top: calc(var(--m) * 4);
     font-size: calc(var(--m) * 15);
   }
 
