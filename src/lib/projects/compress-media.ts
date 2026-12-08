@@ -92,6 +92,111 @@ function grabPoster(
 }
 
 /**
+ * Resolve once the video has played through. `ended` alone is not reliable:
+ * some MP4s (e.g. exported with an audio track or edit list longer than the
+ * picture) stop a few frames short of `duration` and never fire it, and
+ * requestAnimationFrame stops entirely in a background tab. So a timer-based
+ * watchdog also finishes the job when playback reaches the end and stops
+ * moving, and fails loudly if it stalls anywhere else.
+ */
+function waitForPlaybackEnd(
+  video: HTMLVideoElement,
+  draw: () => void,
+  onProgress?: (ratio: number) => void,
+): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    const duration =
+      Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+    const started = performance.now();
+    const limit = Math.max(60_000, duration * 4000);
+    let lastTime = -1;
+    let lastMoved = performance.now();
+    let settled = false;
+    let frame = 0;
+
+    const finish = (error?: Error) => {
+      if (settled) return;
+      settled = true;
+      cancelAnimationFrame(frame);
+      clearInterval(watchdog);
+      video.onended = null;
+      video.onerror = null;
+      if (error) {
+        reject(error);
+        return;
+      }
+      draw();
+      resolve();
+    };
+
+    const tick = () => {
+      if (settled) return;
+      draw();
+      if (duration) onProgress?.(Math.min(0.99, video.currentTime / duration));
+      frame = requestAnimationFrame(tick);
+    };
+
+    const watchdog = setInterval(() => {
+      // Keep frames flowing even when rAF is throttled (hidden tab).
+      if (document.hidden) draw();
+      const now = performance.now();
+      if (video.currentTime !== lastTime) {
+        lastTime = video.currentTime;
+        lastMoved = now;
+      }
+      if (video.ended) return finish();
+      const nearEnd = duration > 0 && video.currentTime >= duration - 0.5;
+      const stalledFor = now - lastMoved;
+      if (nearEnd && (stalledFor > 800 || video.paused)) return finish();
+      if (stalledFor > 5000) {
+        if (duration && video.currentTime / duration > 0.9) return finish();
+        return finish(new Error("Video playback stalled while compressing."));
+      }
+      if (now - started > limit) {
+        finish(new Error("Video compression timed out."));
+      }
+    }, 250);
+
+    video.onended = () => finish();
+    video.onerror = () =>
+      finish(new Error("Video playback failed while compressing."));
+    frame = requestAnimationFrame(tick);
+  });
+}
+
+/** Read size and a poster frame without re-encoding (fallback path). */
+export async function readVideoInfo(file: File): Promise<{
+  width: number;
+  height: number;
+  poster: Blob | null;
+}> {
+  const url = URL.createObjectURL(file);
+  try {
+    const video = document.createElement("video");
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = "auto";
+    video.src = url;
+    await new Promise<void>((resolve, reject) => {
+      video.onloadeddata = () => resolve();
+      video.onerror = () => reject(new Error("Could not read this video."));
+    });
+    const width = video.videoWidth || 1280;
+    const height = video.videoHeight || 720;
+    await new Promise<void>((resolve) => {
+      video.onseeked = () => resolve();
+      video.currentTime = Math.min(0.1, (video.duration || 1) / 2);
+      setTimeout(resolve, 2000);
+    });
+    const posterSize = scaleToMax(width, height, MAX_VIDEO_EDGE);
+    const poster = await grabPoster(video, posterSize.width, posterSize.height);
+    return { width, height, poster };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/**
  * Re-encode MP4/MOV/WEBM to a capped resolution and bitrate.
  * Silent output (no audio) so cover autoplay stays reliable.
  */
@@ -173,36 +278,29 @@ export async function compressVideo(
 
     ctx.drawImage(video, 0, 0, size.width, size.height);
     recorder.start(250);
+    const abort = () => {
+      video.pause();
+      if (recorder.state !== "inactive") recorder.stop();
+      for (const track of stream.getTracks()) track.stop();
+      done.catch(() => {});
+    };
     try {
       await video.play();
     } catch {
+      abort();
       throw new Error("Could not play this video for compression.");
     }
 
-    await new Promise<void>((resolve, reject) => {
-      const started = performance.now();
-      const tick = () => {
-        ctx.drawImage(video, 0, 0, size.width, size.height);
-        const duration = video.duration || 1;
-        onProgress?.(Math.min(0.99, video.currentTime / duration));
-        if (video.ended) {
-          resolve();
-          return;
-        }
-        if (performance.now() - started > Math.max(60_000, duration * 4000)) {
-          reject(new Error("Video compression timed out."));
-          return;
-        }
-        requestAnimationFrame(tick);
-      };
-      video.onended = () => {
-        ctx.drawImage(video, 0, 0, size.width, size.height);
-        resolve();
-      };
-      video.onerror = () =>
-        reject(new Error("Video playback failed while compressing."));
-      requestAnimationFrame(tick);
-    });
+    try {
+      await waitForPlaybackEnd(
+        video,
+        () => ctx.drawImage(video, 0, 0, size.width, size.height),
+        onProgress,
+      );
+    } catch (error) {
+      abort();
+      throw error;
+    }
 
     video.pause();
     // Let the recorder flush the last canvas frames before stopping.

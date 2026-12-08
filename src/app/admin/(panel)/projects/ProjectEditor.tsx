@@ -12,7 +12,7 @@ import {
   type EditorMedia,
   type EditorProject,
 } from "@/lib/projects/editor-types";
-import { compressImage, compressVideo } from "@/lib/projects/compress-media";
+import { compressImage, compressVideo, readVideoInfo } from "@/lib/projects/compress-media";
 import {
   btnGhost,
   btnPrimary,
@@ -117,9 +117,30 @@ async function uploadFile(
   }
   if (VIDEO_TYPES[file.type]) {
     onPhase("compressing", 0);
-    const compressed = await compressVideo(file, (progress) =>
-      onPhase("compressing", progress),
-    );
+    let compressed: {
+      blob: Blob;
+      mime: string;
+      width: number;
+      height: number;
+      poster: Blob | null;
+    };
+    try {
+      compressed = await compressVideo(file, (progress) =>
+        onPhase("compressing", progress),
+      );
+      // Re-encoding can make an already-small file bigger; keep the smaller one.
+      if (compressed.blob.size > file.size) {
+        compressed = { ...compressed, blob: file, mime: file.type };
+      }
+    } catch (reason) {
+      // Compression is a nice-to-have: if this browser can't finish it,
+      // upload the original (already checked to be under 50 MB) instead of
+      // leaving the row stuck.
+      console.warn("Video compression failed, uploading original.", reason);
+      const info = await readVideoInfo(file).catch(() => null);
+      if (!info) throw reason;
+      compressed = { blob: file, mime: file.type, ...info };
+    }
     onPreview(URL.createObjectURL(compressed.blob));
     onPhase("uploading", 0);
     const path = await sendToStorage(
