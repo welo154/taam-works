@@ -942,14 +942,29 @@ button:focus-visible {
   width: 435px;
 }
 
-/* Figma "Project": bilingual title on the left, full year on the right edge
-   of the 435px copy column, sharing one baseline. No leader line. */
+/* Figma "Project": bilingual title, then a small caption row with the
+   categories on the left and the full year on the right edge of the 435px
+   copy column. The location sits alone under the Arabic paragraph. */
 .idea-heading {
+  width: 100%;
+}
+
+.idea-meta {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 24px;
   width: 100%;
+  /* Figma: caption top sits 73px below the 77px title line box. */
+  margin: -4px 0 0;
+  color: #fbf5d5;
+  font-family: var(--font-acumin), "Acumin Pro", "Segoe UI", sans-serif;
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+  text-transform: uppercase;
+  opacity: 0.7;
 }
 
 .idea-title {
@@ -978,18 +993,13 @@ button:focus-visible {
 
 .idea-year {
   flex: none;
-  color: #fbf5d5;
-  font-family: var(--font-acumin), "Acumin Pro", "Segoe UI", sans-serif;
-  font-size: 24px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: normal;
+  margin-left: auto;
   white-space: nowrap;
 }
 
 .idea-copy-en,
 .idea-copy-ar,
-.idea-tags {
+.idea-location {
   margin: 0;
   color: #fbf5d5;
   font-style: normal;
@@ -998,27 +1008,25 @@ button:focus-visible {
 
 .idea-copy-en {
   width: 100%;
-  margin-top: 12px;
+  margin-top: 19px;
   font-family: var(--font-acumin), "Acumin Pro", "Segoe UI", sans-serif;
   font-size: 20px;
   font-weight: 400;
 }
 
 .idea-copy-ar {
-  width: 100%;
-  margin-top: 38px;
+  width: 401px;
+  max-width: 100%;
+  margin-top: 32px;
+  margin-left: auto;
   font-family: var(--font-ko), "KO Sans", "Segoe UI", sans-serif;
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 300;
   text-align: right;
 }
 
-.idea-tags {
-  display: flex;
-  justify-content: space-between;
-  gap: 24px;
-  max-width: 427px;
-  margin-top: 82px;
+.idea-location {
+  margin-top: 40px;
   font-family: var(--font-acumin), "Acumin Pro", "Segoe UI", sans-serif;
   font-size: 15px;
   font-weight: 400;
@@ -1580,16 +1588,14 @@ button:focus-visible {
     padding: calc(var(--m) * 74) calc(var(--m) * 24) 0;
   }
 
-  .idea-heading {
+  .idea-meta {
     gap: calc(var(--m) * 16);
+    margin-top: calc(var(--m) * 2);
+    font-size: calc(var(--m) * 15);
   }
 
   .idea-title {
     font-size: calc(var(--m) * 16);
-  }
-
-  .idea-year {
-    font-size: calc(var(--m) * 20);
   }
 
   .idea-title-en {
@@ -1607,6 +1613,10 @@ button:focus-visible {
     font-size: calc(var(--m) * 20);
   }
 
+  .idea-copy-ar {
+    margin-left: 0;
+  }
+
   .idea-copy-en {
     margin-top: calc(var(--m) * 20.6);
   }
@@ -1617,10 +1627,8 @@ button:focus-visible {
     line-height: calc(var(--m) * 24);
   }
 
-  .idea-tags {
-    max-width: none;
-    gap: calc(var(--m) * 16);
-    margin-top: calc(var(--m) * 50);
+  .idea-location {
+    margin-top: calc(var(--m) * 40);
     color: #fbf5d5;
     font-family: var(--font-acumin), "Acumin Pro", "Segoe UI", sans-serif;
     font-size: calc(var(--m) * 16);

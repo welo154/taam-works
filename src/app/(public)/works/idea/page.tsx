@@ -136,9 +136,12 @@ export default function IdeaProjectPage() {
               <span className="idea-title-en">IDEA</span>{" "}
               <span className="idea-title-ar" lang="ar">ايديـــا</span>
             </h1>
-            <time className="idea-year" dateTime="2024">
-              2024
-            </time>
+            <p className="idea-meta">
+              <span>BRANDING, EXHIBITION</span>
+              <time className="idea-year" dateTime="2024">
+                2024
+              </time>
+            </p>
           </div>
           <p className="idea-copy-en load-rise" style={{ "--load-i": 1 } as React.CSSProperties}>
             an interdisciplinary studio based in London, working across
@@ -158,9 +161,8 @@ export default function IdeaProjectPage() {
             تخصصات متنوعة لابتكار هويات ومنتجات وبيئات وتجارب هادفة تضفي
             الحياة على الأفكار، سواء في العالم المادي أو الرقمي.
           </p>
-          <p className="idea-tags load-rise" style={{ "--load-i": 3 } as React.CSSProperties}>
-            <span>BRANDING, EXHIBITION</span>
-            <span>AMMAN, JORDAN</span>
+          <p className="idea-location load-rise" style={{ "--load-i": 3 } as React.CSSProperties}>
+            AMMAN, JORDAN
           </p>
         </div>
       </div>
