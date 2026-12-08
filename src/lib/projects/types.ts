@@ -43,6 +43,8 @@ export type Project = {
   /** Arabic title and paragraph for the project page, when supplied. */
   titleAr?: string;
   descriptionAr?: string;
+  /** Place shown beside the tags on the project page, e.g. "Amman, Jordan". */
+  location?: string;
   projectYear: number | null;
   description: string;
   tags: string[];

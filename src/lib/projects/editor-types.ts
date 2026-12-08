@@ -29,6 +29,7 @@ export type EditorProject = {
   year: number | null;
   descriptionEn: string;
   descriptionAr: string;
+  location: string;
   tags: string[];
   cardMeta: string;
   status: "draft" | "published" | "archived";

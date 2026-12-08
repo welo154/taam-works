@@ -25,6 +25,7 @@ export type ProjectRow = {
   project_year: number | null;
   description: string;
   description_ar?: string;
+  location?: string | null;
   tags: string[];
   card_meta: string | null;
   cover_asset_id: string | null;
@@ -74,6 +75,7 @@ export type LoadedProject = {
 let migrationProbe: { at: number; applied: boolean } | null = null;
 let comingSoonProbe: { at: number; applied: boolean } | null = null;
 let cardHeightProbe: { at: number; applied: boolean } | null = null;
+let locationProbe: { at: number; applied: boolean } | null = null;
 
 /** True once supabase/migrations/20261113000001_bilingual_wide.sql has run. */
 export async function migrationApplied(): Promise<boolean> {
@@ -129,6 +131,23 @@ export async function cardHeightColumnApplied(): Promise<boolean> {
     else throw error;
   }
   cardHeightProbe = { at: now, applied };
+  return applied;
+}
+
+/** True once supabase/migrations/20261208000001_project_location.sql has run. */
+export async function locationColumnApplied(): Promise<boolean> {
+  const now = Date.now();
+  if (locationProbe && (locationProbe.applied || now - locationProbe.at < 30_000)) {
+    return locationProbe.applied;
+  }
+  let applied = true;
+  try {
+    await db("projects?select=location&limit=1");
+  } catch (error) {
+    if (error instanceof SupabaseError && error.status === 400) applied = false;
+    else throw error;
+  }
+  locationProbe = { at: now, applied };
   return applied;
 }
 
@@ -220,6 +239,7 @@ export function toProject({ row, assets, rows }: LoadedProject): Project {
     title: row.title,
     titleAr: row.title_ar ?? "",
     descriptionAr: row.description_ar ?? "",
+    location: row.location ?? "",
     projectYear: row.project_year,
     description: row.description ?? "",
     tags: row.tags ?? [],

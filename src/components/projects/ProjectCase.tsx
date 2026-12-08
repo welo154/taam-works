@@ -3,11 +3,9 @@ import { IdeaMediaScroll } from "@/components/projects/IdeaMediaScroll";
 import type { StudioAsset, StudioProject, StudioRow } from "@/lib/projects/studio-store";
 import type { MediaAsset, Project } from "@/lib/projects/types";
 
-const LEADER = "-----------------------------------------------------------";
-
 function yearLabel(year: number | null) {
   if (!year) return null;
-  return `\u2018${String(year).slice(-2)}`;
+  return String(year);
 }
 
 const VIDEO_FILE = /\.(mp4|webm|mov|m4v)(\?|$)/i;
@@ -33,14 +31,14 @@ export function caseFromProject(project: Project): StudioProject {
       return {
         id: row.id,
         layout: "pair",
-        left: fittedAsset(row.primary, 359),
-        right: fittedAsset(row.secondary, 360),
+        left: fittedAsset(row.primary, 421),
+        right: fittedAsset(row.secondary, 422),
       };
     }
     return {
       id: row.id,
       layout: "single",
-      asset: fittedAsset(row.primary, 719),
+      asset: fittedAsset(row.primary, 843),
     };
   });
 
@@ -52,8 +50,9 @@ export function caseFromProject(project: Project): StudioProject {
     year: project.projectYear ?? 0,
     descriptionEn: project.description,
     descriptionAr: project.descriptionAr ?? "",
+    location: project.location ?? "",
     tags: project.tags,
-    cover: fittedAsset(project.cover, 719),
+    cover: fittedAsset(project.cover, 843),
     rows:
       rows.length > 0
         ? rows
@@ -61,7 +60,7 @@ export function caseFromProject(project: Project): StudioProject {
             {
               id: `${project.id}-cover`,
               layout: "single",
-              asset: fittedAsset(project.cover, 719),
+              asset: fittedAsset(project.cover, 843),
             },
           ],
     showOnHome: project.showOnHome,
@@ -127,6 +126,7 @@ export function ProjectCase({ project, nextSlug }: ProjectCaseProps) {
   const year = yearLabel(project.year);
   const titleAr = project.titleAr.trim();
   const descriptionAr = project.descriptionAr.trim();
+  const location = (project.location ?? "").trim().toUpperCase();
 
   return (
     <>
@@ -149,18 +149,24 @@ export function ProjectCase({ project, nextSlug }: ProjectCaseProps) {
           })}
         </IdeaMediaScroll>
         <div className="idea-copy">
-          <h1 className="idea-title load-rise">
-            <span className="idea-title-en">{project.titleEn} </span>
-            {titleAr ? (
-              <span className="idea-title-ar" lang="ar">
-                {titleAr}
-              </span>
+          <div className="idea-heading load-rise">
+            <h1 className="idea-title">
+              <span className="idea-title-en">{project.titleEn}</span>
+              {titleAr ? (
+                <>
+                  {" "}
+                  <span className="idea-title-ar" lang="ar">
+                    {titleAr}
+                  </span>
+                </>
+              ) : null}
+            </h1>
+            {year ? (
+              <time className="idea-year" dateTime={year}>
+                {year}
+              </time>
             ) : null}
-            <span className="idea-leader" aria-hidden="true">
-              {LEADER}
-            </span>
-            {year ? <span className="idea-year">{year}</span> : null}
-          </h1>
+          </div>
           <p className="idea-copy-en load-rise" style={{ "--load-i": 1 } as React.CSSProperties}>{project.descriptionEn}</p>
           {descriptionAr ? (
             <p
@@ -172,9 +178,10 @@ export function ProjectCase({ project, nextSlug }: ProjectCaseProps) {
               {descriptionAr}
             </p>
           ) : null}
-          {tags ? (
+          {tags || location ? (
             <p className="idea-tags load-rise" style={{ "--load-i": 3 } as React.CSSProperties}>
-              {tags}
+              <span>{tags}</span>
+              {location ? <span>{location}</span> : null}
             </p>
           ) : null}
         </div>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ProjectEditor } from "@/app/admin/(panel)/projects/ProjectEditor";
 import {
   cardHeightColumnApplied,
+  locationColumnApplied,
   comingSoonColumnApplied,
   migrationApplied,
 } from "@/lib/projects/db";
@@ -12,11 +13,13 @@ export const metadata: Metadata = { title: "Add project" };
 export const dynamic = "force-dynamic";
 
 export default async function NewProjectPage() {
-  const [migrated, comingSoonReady, cardHeightReady] = await Promise.all([
-    migrationApplied(),
-    comingSoonColumnApplied(),
-    cardHeightColumnApplied(),
-  ]);
+  const [migrated, comingSoonReady, cardHeightReady, locationReady] =
+    await Promise.all([
+      migrationApplied(),
+      comingSoonColumnApplied(),
+      cardHeightColumnApplied(),
+      locationColumnApplied(),
+    ]);
   return (
     <div>
       <Link
@@ -35,6 +38,7 @@ export default async function NewProjectPage() {
         migrated={migrated}
         comingSoonReady={comingSoonReady}
         cardHeightReady={cardHeightReady}
+        locationReady={locationReady}
         initial={{
           id: randomUUID(),
           isNew: true,
@@ -44,6 +48,7 @@ export default async function NewProjectPage() {
           year: new Date().getFullYear(),
           descriptionEn: "",
           descriptionAr: "",
+          location: "",
           tags: [],
           cardMeta: "",
           status: "draft",

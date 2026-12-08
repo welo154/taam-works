@@ -236,11 +236,13 @@ export function ProjectEditor({
   migrated,
   comingSoonReady = true,
   cardHeightReady = true,
+  locationReady = true,
 }: {
   initial: EditorProject;
   migrated: boolean;
   comingSoonReady?: boolean;
   cardHeightReady?: boolean;
+  locationReady?: boolean;
 }) {
   const router = useRouter();
   const coverInput = useRef<HTMLInputElement>(null);
@@ -251,6 +253,7 @@ export function ProjectEditor({
   const [year, setYear] = useState(initial.year ? String(initial.year) : "");
   const [descriptionEn, setDescriptionEn] = useState(initial.descriptionEn);
   const [descriptionAr, setDescriptionAr] = useState(initial.descriptionAr);
+  const [location, setLocation] = useState(initial.location);
   const [tags, setTags] = useState(initial.tags.join(", "));
   const [cardMeta, setCardMeta] = useState(initial.cardMeta);
   const [showOnHome, setShowOnHome] = useState(initial.showOnHome);
@@ -393,6 +396,7 @@ export function ProjectEditor({
       year: yearNumber,
       descriptionEn,
       descriptionAr,
+      location,
       tags: tags.split(","),
       cardMeta,
       status,
@@ -442,6 +446,13 @@ export function ProjectEditor({
           Supabase SQL Editor.
         </p>
       ) : null}
+      {!locationReady ? (
+        <p className="rounded-2xl border border-yellow/40 bg-yellow/10 px-5 py-4 text-sm text-yellow">
+          The Location field will save after you run{" "}
+          <code>supabase/migrations/20261208000001_project_location.sql</code> in the
+          Supabase SQL Editor.
+        </p>
+      ) : null}
 
       <section className={cardPad}>
         <h2 className={sectionTitle}>Details</h2>
@@ -478,6 +489,16 @@ export function ProjectEditor({
             placeholder="Branding, Exhibition"
             value={tags}
             onChange={(e) => setTags(e.target.value)}
+          />
+        </label>
+        <label className={label}>
+          Location
+          <input
+            className={input}
+            placeholder="Amman, Jordan"
+            disabled={!locationReady}
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
           />
         </label>
         <label className={label}>

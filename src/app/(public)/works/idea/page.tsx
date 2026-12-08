@@ -131,14 +131,15 @@ export default function IdeaProjectPage() {
           </div>
         </IdeaMediaScroll>
         <div className="idea-copy">
-          <h1 className="idea-title load-rise">
-            <span className="idea-title-en">IDEA </span>
-            <span className="idea-title-ar" lang="ar">ايديـــا</span>
-            <span className="idea-leader" aria-hidden="true">
-              {"-----------------------------------------------------------"}
-            </span>
-            <span className="idea-year">{"\u201824"}</span>
-          </h1>
+          <div className="idea-heading load-rise">
+            <h1 className="idea-title">
+              <span className="idea-title-en">IDEA</span>{" "}
+              <span className="idea-title-ar" lang="ar">ايديـــا</span>
+            </h1>
+            <time className="idea-year" dateTime="2024">
+              2024
+            </time>
+          </div>
           <p className="idea-copy-en load-rise" style={{ "--load-i": 1 } as React.CSSProperties}>
             an interdisciplinary studio based in London, working across
             design, technology, experiences, and spaces. We bring together
@@ -157,7 +158,10 @@ export default function IdeaProjectPage() {
             تخصصات متنوعة لابتكار هويات ومنتجات وبيئات وتجارب هادفة تضفي
             الحياة على الأفكار، سواء في العالم المادي أو الرقمي.
           </p>
-          <p className="idea-tags load-rise" style={{ "--load-i": 3 } as React.CSSProperties}>BRANDING, EXHIBITION</p>
+          <p className="idea-tags load-rise" style={{ "--load-i": 3 } as React.CSSProperties}>
+            <span>BRANDING, EXHIBITION</span>
+            <span>AMMAN, JORDAN</span>
+          </p>
         </div>
       </div>
       <div className="idea-stage" />
