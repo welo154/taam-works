@@ -3366,3 +3366,39 @@ html.motion.motion-failed .idea-media > * {
     padding-top: min(28px, 2.5svh);
   }
 }
+
+/* ── Project and Works pages: fixed header bar (Figma "Group 9") ──
+   A black 74px bar (108 on mobile) that stays at the top while the page
+   scrolls, with its 0.3px rule running edge to edge, not margin to margin. */
+.relative:has(.idea-content) .site-header,
+.relative:has(.works-page) .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: #000;
+}
+
+.relative:has(.idea-content) .site-header::after,
+.relative:has(.works-page) .site-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0.3px;
+  background: #fbf5d5;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* The header now draws the rule itself. */
+.idea-rule-header {
+  display: none;
+}
+
+/* Sticky copy rests below the fixed header instead of sliding under it. */
+@media (min-width: 1024px) {
+  .idea-copy {
+    top: max(94px, min(104px, calc(100svh - 640px)));
+  }
+}
