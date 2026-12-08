@@ -665,7 +665,7 @@ button:focus-visible {
 .site-footer-cluster {
   position: absolute;
   left: var(--page-inset);
-  bottom: 34px;
+  bottom: 63px; /* one line now: sits on the copyright's line */
   display: flex;
   align-items: flex-start;
   gap: 106px;
