@@ -308,7 +308,13 @@ export async function compressVideo(
     if (recorder.state !== "inactive") recorder.stop();
     for (const track of stream.getTracks()) track.stop();
 
-    const blob = await done;
+    // Never wait forever for the recorder to hand back its file.
+    const blob = await Promise.race([
+      done,
+      new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error("Video compression did not finish.")), 8000),
+      ),
+    ]);
     onProgress?.(1);
     return { blob, mime, width: size.width, height: size.height, poster };
   } finally {
