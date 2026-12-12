@@ -69,16 +69,12 @@ export function ProjectCard({ project, layout }: ProjectCardProps) {
           data-reveal
         >
           {labels.map((label, index) => (
-            <span key={`${label}-${index}`}>
-              {label}
-              {index === 0 ? (
-                // The yellow dot from the TAAM logo lands on the title on hover.
-                <span className="project-card-dot" aria-hidden="true" />
-              ) : null}
-            </span>
+            <span key={`${label}-${index}`}>{label}</span>
           ))}
         </div>
-        <div className="project-cover overflow-hidden bg-cream/5" data-reveal="clip">
+        <div className="project-cover relative overflow-hidden bg-cream/5" data-reveal="clip">
+          {/* The yellow dot from the TAAM logo pops in on hover. */}
+          <span className="project-card-dot" aria-hidden="true" />
           {cover.kind === "video" ? (
             <div
               className="relative w-full"

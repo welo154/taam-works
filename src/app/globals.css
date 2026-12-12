@@ -488,16 +488,19 @@ button:focus-visible {
   font-style: italic;
 }
 
-/* Signature dot: the yellow dot that closes the TAAM logo sits top-right of
-   the project title, the way it sits on the wordmark, and pops in on hover. */
+/* Signature dot: the yellow dot that closes the TAAM logo sits on the
+   cover's top-right corner and pops in when the card is hovered. */
 .project-card-dot {
-  display: inline-block;
-  width: 0.4375em;
-  height: 0.4375em;
-  margin-left: 0.12em;
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  right: 16px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background: #f5e600;
-  vertical-align: 0.42em;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
+  pointer-events: none;
   scale: 0;
   opacity: 0;
   transition:
@@ -510,6 +513,15 @@ a:focus-visible .project-card-dot,
 a:active .project-card-dot {
   scale: 1;
   opacity: 1;
+}
+
+@media (max-width: 767px) {
+  .project-card-dot {
+    top: calc(var(--m) * 12);
+    right: calc(var(--m) * 12);
+    width: calc(var(--m) * 14);
+    height: calc(var(--m) * 14);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1040,6 +1052,11 @@ a:active .project-card-dot {
   /* Tighter than the script's default so the Arabic title reads as one
      block with the English line above it (was 1.5). */
   line-height: 1.25;
+  /* Pull the Arabic up so the visible gap between the bottom of the English
+     letters and the top of the Arabic letters is 8px. Measured: the line
+     boxes alone leave 0.479em of empty space between the two inks, and the
+     titles scale together, so this holds on every screen size. */
+  margin-top: calc(8px - 0.479em);
 }
 
 /* Laptops: the copy column is narrower than 435px, so the title scales
