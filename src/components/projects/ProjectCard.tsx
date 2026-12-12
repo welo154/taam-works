@@ -62,7 +62,7 @@ export function ProjectCard({ project, layout }: ProjectCardProps) {
     >
       <Link
         href={`/works/${project.slug}`}
-        className="group block focus-visible:outline-offset-4"
+        className="project-card-link group block focus-visible:outline-offset-4"
       >
         <div
           className={`project-card-label${project.captionItalic ? " project-card-label-italic" : ""}`}
@@ -72,9 +72,7 @@ export function ProjectCard({ project, layout }: ProjectCardProps) {
             <span key={`${label}-${index}`}>{label}</span>
           ))}
         </div>
-        <div className="project-cover relative overflow-hidden bg-cream/5" data-reveal="clip">
-          {/* The yellow dot from the TAAM logo pops in on hover. */}
-          <span className="project-card-dot" aria-hidden="true" />
+        <div className="project-cover overflow-hidden bg-cream/5" data-reveal="clip">
           {cover.kind === "video" ? (
             <div
               className="relative w-full"
