@@ -14,7 +14,6 @@ import {
 } from "@/lib/projects/editor-types";
 import {
   compressImage,
-  compressVideo,
   readImageSize,
   readVideoInfo,
 } from "@/lib/projects/compress-media";
@@ -164,7 +163,7 @@ async function uploadFile(
         const fast = await transcodeVideo(file, (progress) =>
           onPhase("compressing", progress),
         ).catch((reason) => {
-          console.warn("Fast video compression failed, trying the slow path.", reason);
+          console.warn("Fast video compression failed.", reason);
           return null;
         });
         if (fast) {
@@ -177,13 +176,9 @@ async function uploadFile(
             poster: info?.poster ?? null,
           };
         }
-        const slow = await compressVideo(file, (progress) =>
-          onPhase("compressing", progress),
-        );
-        // Re-encoding can make an already-small file bigger; keep the smaller one.
-        return slow.blob.size > file.size
-          ? { ...slow, blob: file, mime: file.type }
-          : slow;
+        // No fast encoder in this browser: upload the original rather than
+        // the real-time re-encode, which drops frames and makes videos stutter.
+        throw new Error("Fast video compression is unavailable.");
       });
     } catch (reason) {
       // Compression is a nice-to-have: if this browser can't finish it,
