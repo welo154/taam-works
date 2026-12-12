@@ -15,7 +15,7 @@ export const contact = {
   email: "hello@taamworks.com",
   phone: "+(20) 109 180 2996",
   behance: "https://www.behance.net/",
-  instagram: "https://www.instagram.com/",
+  instagram: "https://www.instagram.com/taamworks/",
 } as const;
 
 export type NavItem = {

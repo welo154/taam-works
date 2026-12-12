@@ -488,6 +488,36 @@ button:focus-visible {
   font-style: italic;
 }
 
+/* Signature dot: the yellow dot that closes the TAAM logo sits top-right of
+   the project title, the way it sits on the wordmark, and pops in on hover. */
+.project-card-dot {
+  display: inline-block;
+  width: 0.4375em;
+  height: 0.4375em;
+  margin-left: 0.12em;
+  border-radius: 50%;
+  background: #f5e600;
+  vertical-align: 0.42em;
+  scale: 0;
+  opacity: 0;
+  transition:
+    scale 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.2s ease;
+}
+
+a:hover .project-card-dot,
+a:focus-visible .project-card-dot,
+a:active .project-card-dot {
+  scale: 1;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-card-dot {
+    transition: opacity 0.2s ease;
+  }
+}
+
 @media (min-width: 1024px) {
   .project-card-tight {
     width: 435px;
@@ -967,6 +997,11 @@ button:focus-visible {
   opacity: 0.7;
 }
 
+/* The tighter Arabic line box gives back a little room above the caption. */
+.idea-title:has(.idea-title-ar) + .idea-meta {
+  margin-top: 6px;
+}
+
 .idea-meta > span {
   flex: 0 1 340px;
   min-width: 0;
@@ -980,7 +1015,7 @@ button:focus-visible {
   flex-wrap: wrap;
   align-items: baseline;
   column-gap: 0.3em;
-  row-gap: 2px;
+  row-gap: 0;
   min-width: 0;
   margin: 0;
   color: #fbf5d5;
@@ -1002,7 +1037,9 @@ button:focus-visible {
   font-family: var(--font-ko), "KO Sans", "Segoe UI", sans-serif;
   font-size: 48px;
   font-weight: 400;
-  line-height: 1.5;
+  /* Tighter than the script's default so the Arabic title reads as one
+     block with the English line above it (was 1.5). */
+  line-height: 1.25;
 }
 
 /* Laptops: the copy column is narrower than 435px, so the title scales
@@ -1068,11 +1105,14 @@ button:focus-visible {
   position: relative;
   z-index: 3;
   top: auto;
-  left: 455px;
+  left: auto;
   display: flex;
+  justify-content: center;
+  width: max-content;
   align-items: center;
   gap: 22px;
-  margin: 0;
+  /* Centred on the page, in line with the LET TAAM WORK lockup below. */
+  margin: 0 auto;
   color: #fbf5d5;
   font-family: var(--font-acumin), "Acumin Pro", "Segoe UI", sans-serif;
   font-size: 64px;
@@ -1150,7 +1190,7 @@ button:focus-visible {
   }
 
   .idea-next {
-    left: var(--page-inset);
+    left: auto;
     margin-top: 32px;
   }
 }
@@ -1203,6 +1243,18 @@ button:focus-visible {
 .idea-media-loop {
   flex-grow: 353.058;
   aspect-ratio: 353.058 / 456;
+}
+
+/* Uploaded side-by-side photos: each takes a share of the row equal to its
+   aspect ratio, so both land at exactly the same height, show the whole
+   photo uncropped, and leave no black gap under the shorter one. The extra
+   class beats the phone rule further down too. */
+.idea-media .idea-media-row {
+  align-items: stretch;
+}
+
+.idea-media .idea-media-row > * {
+  flex-grow: var(--asset-ratio, 1);
 }
 
 /* Laptops keep the Figma two-column case study (copy | media), scaled from
