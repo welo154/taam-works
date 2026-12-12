@@ -488,46 +488,13 @@ button:focus-visible {
   font-style: italic;
 }
 
-/* Signature dot: the yellow dot that closes the TAAM logo sits on the
-   cover's top-right corner and pops in when the card is hovered. */
-.project-card-dot {
-  position: absolute;
-  z-index: 2;
-  top: 16px;
-  right: 16px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #f5e600;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
-  pointer-events: none;
-  scale: 0;
-  opacity: 0;
-  transition:
-    scale 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
-    opacity 0.2s ease;
-}
-
-a:hover .project-card-dot,
-a:focus-visible .project-card-dot,
-a:active .project-card-dot {
-  scale: 1;
-  opacity: 1;
-}
-
-@media (max-width: 767px) {
-  .project-card-dot {
-    top: calc(var(--m) * 12);
-    right: calc(var(--m) * 12);
-    width: calc(var(--m) * 14);
-    height: calc(var(--m) * 14);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .project-card-dot {
-    transition: opacity 0.2s ease;
-  }
+/* Signature cursor: over a project card the mouse pointer becomes the
+   yellow dot from the TAAM logo. A native cursor image follows the mouse
+   with no lag, and touch screens never show a cursor, so phones are
+   unaffected. The faint outline keeps the dot visible on yellow artwork. */
+.project-card-link,
+.project-card-link * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10.5' fill='%23F5E600' stroke='%23000' stroke-opacity='.25' stroke-width='1'/%3E%3C/svg%3E") 12 12, pointer;
 }
 
 @media (min-width: 1024px) {
