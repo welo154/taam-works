@@ -9,7 +9,7 @@
  */
 
 const MAX_EDGE = 1920;
-const TARGET_BITS_PER_SECOND = 5_000_000;
+const TARGET_BITS_PER_SECOND = 3_000_000;
 
 export type TranscodedVideo = {
   blob: Blob;
