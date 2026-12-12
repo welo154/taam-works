@@ -35,6 +35,12 @@ export function ProjectCard({ project, layout }: ProjectCardProps) {
             height: Math.round((preset.width * cover.height) / cover.width),
           }
         : preset;
+  // On phones every card runs full width, so each keeps its own shape,
+  // held between 3:4 portrait and 16:9 landscape.
+  const mobileRatio = Math.min(
+    16 / 9,
+    Math.max(3 / 4, frame.width / Math.max(frame.height, 1)),
+  ).toFixed(4);
   const labels = project.homeLabels ?? [
     project.title.toUpperCase(),
     project.cardMeta ?? String(project.projectYear),
@@ -72,7 +78,11 @@ export function ProjectCard({ project, layout }: ProjectCardProps) {
             <span key={`${label}-${index}`}>{label}</span>
           ))}
         </div>
-        <div className="project-cover overflow-hidden bg-cream/5" data-reveal="clip">
+        <div
+          className="project-cover overflow-hidden bg-cream/5"
+          data-reveal="clip"
+          style={{ "--cover-ratio-mobile": mobileRatio } as React.CSSProperties}
+        >
           {cover.kind === "video" ? (
             <div
               className="relative w-full"
