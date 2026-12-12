@@ -488,13 +488,25 @@ button:focus-visible {
   font-style: italic;
 }
 
-/* Signature cursor: over a project card the mouse pointer becomes the
-   yellow dot from the TAAM logo. A native cursor image follows the mouse
+/* Signature cursor: over project work the mouse pointer becomes the
+   yellow dot from the TAAM logo: on Home / Works cards, and on every photo
+   and video inside a project page. A native cursor image follows the mouse
    with no lag, and touch screens never show a cursor, so phones are
-   unaffected. The faint outline keeps the dot visible on yellow artwork. */
+   unaffected. The faint outline keeps the dot visible on yellow artwork.
+   Over a card it falls back to the hand (a link); over case media, which
+   is not clickable, it falls back to the normal arrow. */
+:root {
+  --cursor-dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10.5' fill='%23F5E600' stroke='%23000' stroke-opacity='.25' stroke-width='1'/%3E%3C/svg%3E") 12 12;
+}
+
 .project-card-link,
 .project-card-link * {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10.5' fill='%23F5E600' stroke='%23000' stroke-opacity='.25' stroke-width='1'/%3E%3C/svg%3E") 12 12, pointer;
+  cursor: var(--cursor-dot), pointer;
+}
+
+.idea-media img,
+.idea-media video {
+  cursor: var(--cursor-dot), default;
 }
 
 @media (min-width: 1024px) {
@@ -1502,10 +1514,21 @@ button:focus-visible {
     font-size: calc(var(--m) * 16);
   }
 
+  /* Each cover keeps its own shape on phones (landscape, square or
+     portrait, as set for the card), held between 3:4 and 16:9 so a tall
+     piece never fills more than one screen and a wide one never reads as
+     a strip. */
   .selected-work .overflow-hidden,
   .works-page .overflow-hidden {
     position: relative;
-    aspect-ratio: 1 / 1;
+    aspect-ratio: var(--cover-ratio-mobile, 1);
+  }
+
+  .selected-work .overflow-hidden > .relative,
+  .works-page .overflow-hidden > .relative {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto !important;
   }
 
   .selected-work .overflow-hidden img,
