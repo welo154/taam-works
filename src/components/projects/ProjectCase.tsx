@@ -85,6 +85,9 @@ function AssetView({
     height: `${asset.height}px`,
     aspectRatio: `${asset.width} / ${asset.height}`,
     "--asset-w": asset.width,
+    // Pair rows share one height: each photo's share of the row is its own
+    // aspect ratio, so both read complete and the row has no black gaps.
+    "--asset-ratio": (asset.width / Math.max(asset.height, 1)).toFixed(4),
   } as React.CSSProperties;
   if (asset.kind === "video") {
     return (
