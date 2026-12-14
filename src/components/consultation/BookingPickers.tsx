@@ -129,16 +129,21 @@ export function SelectField({
   options,
   invalid,
   onChange,
+  emptyText,
 }: {
   label: string;
   value: string;
   options: string[];
   invalid: boolean;
   onChange: (value: string) => void;
+  /** Shown in the panel when there is nothing to pick yet. */
+  emptyText?: string;
 }) {
   return (
     <PickerField label={label} display={value} invalid={invalid} popup="listbox">
-      {(close) => (
+      {(close) => options.length === 0 ? (
+        <p className="booking-options-empty">{emptyText ?? "Nothing to choose yet."}</p>
+      ) : (
         <OptionList
           label={label}
           value={value}
@@ -244,6 +249,7 @@ export function DateField({
   label,
   value,
   min,
+  isOpen,
   invalid,
   onChange,
 }: {
@@ -251,6 +257,8 @@ export function DateField({
   value: string;
   /** Earliest selectable day, as YYYY-MM-DD. */
   min: string;
+  /** Days that can be picked; others are shown greyed out. */
+  isOpen?: (iso: string) => boolean;
   invalid: boolean;
   onChange: (value: string) => void;
 }) {
@@ -266,6 +274,7 @@ export function DateField({
         <Calendar
           value={value}
           min={min}
+          isOpen={isOpen}
           onPick={(day) => {
             onChange(day);
             close();
@@ -279,10 +288,12 @@ export function DateField({
 function Calendar({
   value,
   min,
+  isOpen,
   onPick,
 }: {
   value: string;
   min: string;
+  isOpen?: (iso: string) => boolean;
   onPick: (value: string) => void;
 }) {
   const start = (value || min).split("-").map(Number);
@@ -363,7 +374,7 @@ function Calendar({
               key={iso}
               type="button"
               className={`booking-day${iso === min ? " is-today" : ""}`}
-              disabled={iso < min}
+              disabled={iso < min || (isOpen ? !isOpen(iso) : false)}
               aria-pressed={iso === value}
               aria-label={`${index + 1} ${MONTHS[month]} ${year}`}
               onClick={() => onPick(iso)}

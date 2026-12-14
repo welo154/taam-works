@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import { DateField, SelectField } from "@/components/consultation/BookingPickers";
 import { contact, serviceGroups } from "@/content/site";
 
@@ -23,21 +23,48 @@ function today() {
   return `${now.getFullYear()}-${month}-${day}`;
 }
 
-type Errors = Partial<Record<"date" | "time" | "service" | "name" | "phone", string>>;
+type Errors = Partial<Record<"date" | "time" | "service" | "name" | "email" | "phone", string>>;
+
+type Slots = {
+  days: Record<string, string[]>;
+  zoneName: string;
+  zoneLabel: string;
+};
 
 export function BookingForm({ sourcePage }: { sourcePage: string }) {
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [service, setService] = useState("");
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [website, setWebsite] = useState("");
+  // Name, email and phone are read from the form on submit rather than kept
+  // in state, so typing never re-renders the form (it stays instant).
+  const [sent, setSent] = useState({ name: "", email: "" });
+  // Open times from the dashboard; null until loaded (or if loading fails).
+  const [slots, setSlots] = useState<Slots | null>(null);
   const [errors, setErrors] = useState<Errors>({});
   const [general, setGeneral] = useState("");
   const [pending, setPending] = useState(false);
   const [done, setDone] = useState(false);
 
   const minDate = useMemo(() => today(), []);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/availability")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((json: { data?: Slots } | null) => {
+        if (active && json?.data) setSlots(json.data);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const timeOptions = slots ? (date ? (slots.days[date] ?? []) : []) : TIMES;
+  const pickDate = (value: string) => {
+    setDate(value);
+    if (slots && !(slots.days[value] ?? []).includes(time)) setTime("");
+  };
   const services = serviceGroups.map((group) => group.title);
 
   async function onSubmit(event: FormEvent) {
@@ -49,8 +76,17 @@ export function BookingForm({ sourcePage }: { sourcePage: string }) {
     if (!date) next.date = "Choose a date.";
     if (!time) next.time = "Choose a time.";
     if (!service) next.service = "Choose a service.";
-    if (!name.trim()) next.name = "Add your name.";
-    if (!/^[+\d][\d\s().-]{6,}$/.test(phone.trim())) {
+    const form = new FormData(event.currentTarget as HTMLFormElement);
+    const text = (key: string) => String(form.get(key) ?? "").trim();
+    const name = text("name");
+    const email = text("email");
+    const phone = text("phone");
+    const website = String(form.get("website") ?? "");
+    if (!name) next.name = "Add your name.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      next.email = "Add your email so we can send the meeting link.";
+    }
+    if (!/^[+\d][\d\s().-]{6,}$/.test(phone)) {
       next.phone = "Add a phone number.";
     }
     setErrors(next);
@@ -62,8 +98,9 @@ export function BookingForm({ sourcePage }: { sourcePage: string }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: name.trim(),
-          phone: phone.trim(),
+          name,
+          email,
+          phone,
           serviceInterest: service,
           preferredDate: date,
           preferredTime: time,
@@ -75,6 +112,14 @@ export function BookingForm({ sourcePage }: { sourcePage: string }) {
         const json = (await response.json().catch(() => ({}))) as {
           error?: { message?: string };
         };
+        if (response.status === 409) {
+          // Someone took that slot: refresh the open times.
+          setTime("");
+          fetch("/api/availability", { cache: "no-store" })
+            .then((again) => (again.ok ? again.json() : null))
+            .then((fresh: { data?: Slots } | null) => fresh?.data && setSlots(fresh.data))
+            .catch(() => undefined);
+        }
         setGeneral(
           response.status === 429
             ? "Too many requests. Please wait before trying again."
@@ -82,6 +127,7 @@ export function BookingForm({ sourcePage }: { sourcePage: string }) {
         );
         return;
       }
+      setSent({ name, email });
       setDone(true);
     } catch {
       setGeneral("Unable to send the request right now.");
@@ -93,8 +139,8 @@ export function BookingForm({ sourcePage }: { sourcePage: string }) {
   if (done) {
     return (
       <p className="booking-done" role="status">
-        Thank you, {name.trim().split(" ")[0]}. We have your request and will
-        contact you to confirm your consultation.
+        Thank you, {sent.name.split(" ")[0]}. Your consultation is booked —
+        we have sent the details and the Google Meet link to {sent.email}.
       </p>
     );
   }
@@ -108,15 +154,17 @@ export function BookingForm({ sourcePage }: { sourcePage: string }) {
           label="DATE"
           value={date}
           min={minDate}
+          isOpen={slots ? (day) => Boolean(slots.days[day]) : undefined}
           invalid={Boolean(errors.date)}
-          onChange={setDate}
+          onChange={pickDate}
         />
         <SelectField
           label="TIME"
           value={time}
-          options={TIMES}
+          options={timeOptions}
           invalid={Boolean(errors.time)}
           onChange={setTime}
+          emptyText={date ? "No times left on this day." : "Choose a date first."}
         />
         <SelectField
           label="SERVICE"
@@ -127,7 +175,7 @@ export function BookingForm({ sourcePage }: { sourcePage: string }) {
         />
       </div>
 
-      <div className="booking-row booking-row-2">
+      <div className="booking-row booking-row-3 booking-row-contact">
         <label className={`booking-field${errors.name ? " is-invalid" : ""}`}>
           <span className="sr-only">Name</span>
           <input
@@ -135,9 +183,17 @@ export function BookingForm({ sourcePage }: { sourcePage: string }) {
             name="name"
             placeholder="NAME"
             autoComplete="name"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
             aria-invalid={Boolean(errors.name)}
+          />
+        </label>
+        <label className={`booking-field${errors.email ? " is-invalid" : ""}`}>
+          <span className="sr-only">Email</span>
+          <input
+            type="email"
+            name="email"
+            placeholder="EMAIL"
+            autoComplete="email"
+            aria-invalid={Boolean(errors.email)}
           />
         </label>
         <label className={`booking-field${errors.phone ? " is-invalid" : ""}`}>
@@ -147,8 +203,6 @@ export function BookingForm({ sourcePage }: { sourcePage: string }) {
             name="phone"
             placeholder="PHONE"
             autoComplete="tel"
-            value={phone}
-            onChange={(event) => setPhone(event.target.value)}
             aria-invalid={Boolean(errors.phone)}
           />
         </label>
@@ -162,8 +216,6 @@ export function BookingForm({ sourcePage }: { sourcePage: string }) {
             name="website"
             tabIndex={-1}
             autoComplete="off"
-            value={website}
-            onChange={(event) => setWebsite(event.target.value)}
           />
         </label>
       </p>
@@ -180,6 +232,11 @@ export function BookingForm({ sourcePage }: { sourcePage: string }) {
       <button type="submit" disabled={pending} className="booking-submit">
         <span>{pending ? "SENDING…" : "BOOK NOW"}</span>
       </button>
+      {slots ? (
+        <p className="booking-zone">
+          Times are in {slots.zoneName} ({slots.zoneLabel}).
+        </p>
+      ) : null}
       <p className="booking-note">
         Please provide your information and someone will contact you confirming
         your consultation.
