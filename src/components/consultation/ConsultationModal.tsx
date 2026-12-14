@@ -37,6 +37,13 @@ export function ConsultationModal() {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
+    // Pause the page's videos while the form is open: decoding them behind
+    // the dialog made typing stutter. They resume when it closes.
+    const paused = [...document.querySelectorAll("video")].filter(
+      (video) => !video.paused && !root?.contains(video),
+    );
+    for (const video of paused) video.pause();
+
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -65,6 +72,7 @@ export function ConsultationModal() {
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = previousOverflow;
+      for (const video of paused) void video.play().catch(() => undefined);
       previous?.focus();
     };
   }, [isOpen, requestClose]);

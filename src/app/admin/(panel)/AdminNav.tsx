@@ -7,6 +7,7 @@ const items = [
   { href: "/admin", label: "Overview", icon: "M4 13h7V4H4v9Zm0 7h7v-5H4v5Zm9 0h7v-9h-7v9Zm0-16v5h7V4h-7Z" },
   { href: "/admin/projects", label: "Projects", icon: "M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Z" },
   { href: "/admin/requests", label: "Requests", icon: "M4 6h16v10H8l-4 4V6Z" },
+  { href: "/admin/availability", label: "Availability", icon: "M5 5h14v15H5V5Zm0 4h14M9 3v4m6-4v4m-6 6h2m2 0h2m-6 3h2" },
 ];
 
 export function AdminNav({ newRequests }: { newRequests: number }) {

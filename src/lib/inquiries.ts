@@ -25,6 +25,9 @@ export type Inquiry = {
   phone?: string | null;
   preferred_date?: string | null;
   preferred_time?: string | null;
+  // Present once the bookings update (20261121000002) has been run.
+  meet_link?: string | null;
+  slot_start?: string | null;
 };
 
 /** Address stored for phone-only bookings before the database update. */

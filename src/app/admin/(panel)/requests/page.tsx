@@ -105,9 +105,16 @@ function RequestCard({ inquiry }: { inquiry: Inquiry }) {
           </Detail>
         ) : null}
         {details.date ? (
-          <Detail label="Preferred slot">
+          <Detail label={inquiry.slot_start ? "Booked slot" : "Preferred slot"}>
             {niceDate(details.date)}
             {details.time ? ` · ${details.time}` : ""}
+          </Detail>
+        ) : null}
+        {inquiry.meet_link ? (
+          <Detail label="Google Meet">
+            <a href={inquiry.meet_link} target="_blank" rel="noopener noreferrer" className="text-yellow hover:underline">
+              Join meeting
+            </a>
           </Detail>
         ) : null}
         {inquiry.company ? <Detail label="Company">{inquiry.company}</Detail> : null}

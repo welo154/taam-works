@@ -1,8 +1,13 @@
-import { NextResponse } from "next/server";
-import { dbInsert, rpc, SupabaseError } from "@/lib/supabase/rest";
+import { after, NextResponse } from "next/server";
 import { contact } from "@/content/site";
+import { runBookingAutomation, type Booking } from "@/lib/booking/notify";
+import { loadAvailability } from "@/lib/booking/settings";
+import { zonedToUtc } from "@/lib/booking/time";
+import { dbInsert, rpc, SupabaseError } from "@/lib/supabase/rest";
 
 export const dynamic = "force-dynamic";
+// Room for the emails and the Google Meet set-up after the reply is sent.
+export const maxDuration = 60;
 
 const MAX_BODY_CHARS = 12000;
 const WINDOW_MS = 10 * 60 * 1000;
@@ -79,12 +84,13 @@ export async function POST(request: Request) {
   const serviceInterest = field("serviceInterest", 200);
   const preferredDate = field("preferredDate", 10);
   const preferredTime = field("preferredTime", 5);
-  // The consultation dialog collects a phone number and a slot, not an email.
-  const isBooking = !email && Boolean(phone);
+  // The consultation dialog sends a phone number and a slot.
+  const isBooking = Boolean(phone) && Boolean(preferredDate);
   const brief = isBooking
     ? [
         "Consultation booking.",
         `Phone: ${phone}`,
+        `Email: ${email}`,
         `Preferred date: ${preferredDate || "not given"}`,
         `Preferred time: ${preferredTime || "not given"}`,
       ].join("\n")
@@ -101,6 +107,9 @@ export async function POST(request: Request) {
     }
     if (!/^\d{2}:\d{2}$/.test(preferredTime)) {
       fieldErrors.preferredTime = ["Please choose a time."];
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      fieldErrors.email = ["Please add a valid email."];
     }
   } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     fieldErrors.email = ["Please add a valid email."];
@@ -121,38 +130,103 @@ export async function POST(request: Request) {
   }
 
   if (isBooking) {
+    let loaded: Awaited<ReturnType<typeof loadAvailability>>;
     try {
-      // Needs the phone / preferred_date / preferred_time columns and an
-      // optional email (supabase/migrations/20261113000001_bilingual_wide.sql).
-      const [row] = await dbInsert<{ id: string }>("inquiries", {
-        name,
-        email: null,
-        phone,
-        preferred_date: preferredDate,
-        preferred_time: preferredTime,
-        service_interest: serviceInterest,
-        brief,
-        source_page: field("sourcePage", 200) || null,
-      });
-      return NextResponse.json({ data: { id: row.id } }, { status: 201 });
+      loaded = await loadAvailability();
     } catch (error) {
-      // Before that update runs the table still demands an email. Fall through
-      // and store the booking with a marker address; the phone is in the brief.
-      if (!(error instanceof SupabaseError) || error.status >= 500) {
-        console.error("[inquiries] could not store booking.", error);
-        return fail(
-          503,
-          "backend_unreachable",
-          `Our form is offline right now. Please email ${contact.email} and we will reply directly.`,
-        );
+      console.error("[inquiries] could not load booking slots.", error);
+      return fail(
+        503,
+        "backend_unreachable",
+        `Our booking form is offline right now. Please email ${contact.email} and we will reply directly.`,
+      );
+    }
+    const { settings, ready, availability } = loaded;
+    if (!availability.days[preferredDate]?.includes(preferredTime)) {
+      return fail(409, "slot_taken", "That time is no longer available. Please choose another.");
+    }
+    const start = zonedToUtc(preferredDate, preferredTime, settings.timezone);
+    const sourcePage = field("sourcePage", 200) || null;
+    const automate = (id: string) => {
+      const booking: Booking = {
+        id,
+        name,
+        email,
+        phone,
+        service: serviceInterest,
+        date: preferredDate,
+        time: preferredTime,
+        start,
+        sourcePage,
+      };
+      // Emails and the Google Meet set-up run after the visitor gets a reply.
+      after(() => runBookingAutomation(booking, settings).catch((error) =>
+        console.error(`[booking ${id}] automation failed.`, error),
+      ));
+    };
+
+    if (ready) {
+      try {
+        const [row] = await dbInsert<{ id: string }>("inquiries", {
+          name,
+          email,
+          phone,
+          preferred_date: preferredDate,
+          preferred_time: preferredTime,
+          slot_start: start.toISOString(),
+          service_interest: serviceInterest,
+          brief,
+          source_page: sourcePage,
+        });
+        automate(row.id);
+        return NextResponse.json({ data: { id: row.id } }, { status: 201 });
+      } catch (error) {
+        if (error instanceof SupabaseError && error.code === "23505") {
+          return fail(409, "slot_taken", "That time was just booked. Please choose another.");
+        }
+        if (!(error instanceof SupabaseError) || error.status >= 500) {
+          console.error("[inquiries] could not store booking.", error);
+          return fail(
+            503,
+            "backend_unreachable",
+            `Our form is offline right now. Please email ${contact.email} and we will reply directly.`,
+          );
+        }
+        // Columns missing: store it the older way below.
       }
+    }
+
+    // Before the bookings database update: keep the slot in the brief text.
+    try {
+      const result = await rpc<{ id: string; duplicate: boolean }>("submit_inquiry", {
+        p_name: name,
+        p_email: email,
+        p_company: null,
+        p_service_interest: serviceInterest,
+        p_brief: brief,
+        p_budget: null,
+        p_timeline: null,
+        p_source_page: sourcePage,
+        p_rate_key: ip,
+        p_limit: MAX_PER_WINDOW,
+        p_window_seconds: WINDOW_MS / 1000,
+      });
+      if (!result.duplicate) automate(result.id);
+      return NextResponse.json({ data: { id: result.id } }, { status: 201 });
+    } catch (error) {
+      console.error("[inquiries] could not store booking.", error);
+      return fail(
+        503,
+        "backend_unreachable",
+        `Our form is offline right now. Please email ${contact.email} and we will reply directly.`,
+      );
     }
   }
 
   try {
     const result = await rpc<{ id: string; duplicate: boolean }>("submit_inquiry", {
       p_name: name,
-      p_email: email || "phone-booking@taamworks.com",
+      p_email: email,
       p_company: field("company", 200) || null,
       p_service_interest: serviceInterest,
       p_brief: brief,
