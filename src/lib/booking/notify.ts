@@ -127,12 +127,34 @@ export async function runBookingAutomation(booking: Booking, settings: BookingSe
         when: { day, time: span, zone: `${zone} · ${year}`, style: "card", footer: { label: "Topic", value: booking.service } },
         primary: meetLink ? { label: "Join Google Meet", href: meetLink } : undefined,
         secondary: { label: "Add to Google Calendar", href: calendarLink(booking, end, meetLink) },
-        linkNote: meetLink ? meetLink.replace(/^https?:\/\//, "") : "Your Google Meet link will follow shortly.",
+        linkNote: meetLink
+          ? meetLink.replace(/^https?:\/\//, "")
+          : "We will email you the Google Meet link before your consultation.",
         outro: `Need another time? Just reply to this email or write to ${contact.email}.`,
       });
       await sendEmail({ to: booking.email, replyTo: consultant || contact.email, subject, ...mail });
     } catch (error) {
       problems.push(`visitor confirmation: ${String(error)}`);
+    }
+  }
+
+  // 4b. Consultant: no Meet link could be made, so they must send one by hand.
+  if (canEmail && consultants.length && !meetLink) {
+    try {
+      const subject = `Action needed: send a Meet link to ${booking.name}, ${longDate(booking.date)} ${booking.time}`;
+      const mail = taamEmail({
+        subject,
+        preheader: `No Google Meet link was created for ${booking.name}. Please send one.`,
+        hero: "details",
+        eyebrow: "Action needed",
+        headline: ["SEND A", "LINK."],
+        intro: `The Google Meet link for ${booking.name} could not be created automatically. ${firstName} was told the link will follow by email, so please create a meeting and send it to them.`,
+        when: { day, time: span, zone: `${zone} · ${year}`, style: "card", footer: { label: "With", value: `${booking.name} · ${booking.email}`, href: `mailto:${booking.email}` } },
+        secondary: { label: `Email ${firstName}`, href: `mailto:${booking.email}` },
+      });
+      await sendEmail({ to: consultants, replyTo: booking.email, subject, ...mail });
+    } catch (error) {
+      problems.push(`consultant missing-link email: ${String(error)}`);
     }
   }
 
