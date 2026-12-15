@@ -14,10 +14,10 @@ import {
 } from "@/lib/projects/editor-types";
 import {
   compressImage,
-  compressVideo,
   readImageSize,
   readVideoInfo,
 } from "@/lib/projects/compress-media";
+import { transcodeVideo } from "@/lib/projects/transcode-video";
 import {
   btnGhost,
   btnPrimary,
@@ -89,6 +89,16 @@ async function sendToStorage(
   return ticket.path;
 }
 
+// Video encoding is heavy: run one at a time so several dropped films don't
+// fight over the encoder and all crawl. Photos and network uploads still run
+// in parallel.
+let videoQueue: Promise<unknown> = Promise.resolve();
+function inVideoQueue<T>(job: () => Promise<T>): Promise<T> {
+  const run = videoQueue.then(job, job);
+  videoQueue = run.catch(() => {});
+  return run;
+}
+
 async function uploadFile(
   projectId: string,
   file: File,
@@ -149,13 +159,27 @@ async function uploadFile(
       poster: Blob | null;
     };
     try {
-      compressed = await compressVideo(file, (progress) =>
-        onPhase("compressing", progress),
-      );
-      // Re-encoding can make an already-small file bigger; keep the smaller one.
-      if (compressed.blob.size > file.size) {
-        compressed = { ...compressed, blob: file, mime: file.type };
-      }
+      compressed = await inVideoQueue(async () => {
+        const fast = await transcodeVideo(file, (progress) =>
+          onPhase("compressing", progress),
+        ).catch((reason) => {
+          console.warn("Fast video compression failed.", reason);
+          return null;
+        });
+        if (fast) {
+          const info = await readVideoInfo(file).catch(() => null);
+          return {
+            blob: fast.blob,
+            mime: fast.mime,
+            width: fast.width,
+            height: fast.height,
+            poster: info?.poster ?? null,
+          };
+        }
+        // No fast encoder in this browser: upload the original rather than
+        // the real-time re-encode, which drops frames and makes videos stutter.
+        throw new Error("Fast video compression is unavailable.");
+      });
     } catch (reason) {
       // Compression is a nice-to-have: if this browser can't finish it,
       // upload the original (already checked to be under 50 MB) instead of
