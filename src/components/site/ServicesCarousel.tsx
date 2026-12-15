@@ -83,16 +83,57 @@ export function ServicesCarousel({ children }: { children: React.ReactNode }) {
       section.style.height = `calc(100svh + ${travel}px)`;
       place();
     };
+    // When the visitor stops scrolling inside the pinned stretch, glide to the
+    // nearest card so a card never rests cut in half at the screen edge.
+    let settle = 0;
+    let snapping = false;
+    let touching = false;
+    const snap = () => {
+      settle = 0;
+      if (travel <= 0 || snapping || touching) return;
+      const progress = -section.getBoundingClientRect().top;
+      if (progress <= 1 || progress >= travel - 1) return;
+      const card = el.querySelector<HTMLElement>(".service-card");
+      if (!card) return;
+      const stride = card.offsetWidth + (parseFloat(getComputedStyle(el).columnGap) || 0);
+      const stops = [];
+      for (let at = 0; at < travel; at += stride) stops.push(at);
+      stops.push(travel);
+      const target = stops.reduce((best, at) =>
+        Math.abs(at - progress) < Math.abs(best - progress) ? at : best,
+      );
+      if (Math.abs(target - progress) < 2) return;
+      snapping = true;
+      window.scrollBy({ top: target - progress, behavior: "smooth" });
+      window.setTimeout(() => (snapping = false), 600);
+    };
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(place);
+      if (settle) window.clearTimeout(settle);
+      if (travel > 0) settle = window.setTimeout(snap, 160);
+    };
+    const onTouchStart = () => {
+      touching = true;
+    };
+    const onTouchEnd = () => {
+      touching = false;
+      if (settle) window.clearTimeout(settle);
+      if (travel > 0) settle = window.setTimeout(snap, 160);
     };
     measure();
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
     window.addEventListener("resize", measure);
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("touchcancel", onTouchEnd);
       window.removeEventListener("resize", measure);
       if (frame) window.cancelAnimationFrame(frame);
+      if (settle) window.clearTimeout(settle);
       section.classList.remove("is-pinned");
       section.style.height = "";
     };
