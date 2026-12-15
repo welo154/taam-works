@@ -230,8 +230,10 @@ export function toProject({ row, assets, rows }: LoadedProject): Project {
     .split(",")
     .map((part) => part.trim())
     .filter(Boolean);
+  // Without a card label, the card shows where the project is, not the year.
+  const place = (row.location ?? "").trim().toUpperCase();
   if (meta.length > 0) labels.push(...meta);
-  else if (row.project_year) labels.push(String(row.project_year));
+  else if (place) labels.push(place);
 
   return {
     id: row.id,
