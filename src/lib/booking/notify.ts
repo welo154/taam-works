@@ -2,7 +2,7 @@ import { contact } from "@/content/site";
 import { emailConfigured, sendEmail } from "@/lib/booking/email";
 import { shortDay, taamEmail } from "@/lib/booking/email-template";
 import { createMeeting, googleConfigured } from "@/lib/booking/google";
-import type { BookingSettings } from "@/lib/booking/settings";
+import { consultantEmailList, type BookingSettings } from "@/lib/booking/settings";
 import { addMinutes, longDate, zoneCity, zoneLabel } from "@/lib/booking/time";
 import { dbUpdate } from "@/lib/supabase/rest";
 
@@ -48,7 +48,8 @@ export async function runBookingAutomation(booking: Booking, settings: BookingSe
   const span = `${booking.time} – ${addMinutes(booking.time, minutes)}`;
   const year = booking.date.slice(0, 4);
   const firstName = booking.name.split(" ")[0];
-  const consultant = settings.consultantEmail.trim();
+  const consultants = consultantEmailList(settings.consultantEmail);
+  const consultant = consultants[0] ?? "";
   const consultantName = settings.consultantName.trim() || "the TAAM Works team";
   const canEmail = emailConfigured();
   const problems: string[] = [];
@@ -62,7 +63,7 @@ export async function runBookingAutomation(booking: Booking, settings: BookingSe
   ];
 
   // 1. Consultant: who is coming and what about.
-  if (canEmail && consultant) {
+  if (canEmail && consultants.length) {
     try {
       const subject = `New consultation: ${booking.service} — ${booking.name}, ${longDate(booking.date)} ${booking.time}`;
       const mail = taamEmail({
@@ -76,7 +77,7 @@ export async function runBookingAutomation(booking: Booking, settings: BookingSe
         rows: visitorRows,
         secondary: { label: `Reply to ${firstName}`, href: `mailto:${booking.email}` },
       });
-      await sendEmail({ to: consultant, replyTo: booking.email, subject, ...mail });
+      await sendEmail({ to: consultants, replyTo: booking.email, subject, ...mail });
     } catch (error) {
       problems.push(`consultant details email: ${String(error)}`);
     }
@@ -100,7 +101,7 @@ export async function runBookingAutomation(booking: Booking, settings: BookingSe
         start: booking.start,
         end,
         timeZone: settings.timezone,
-        attendees: [booking.email, ...(consultant ? [consultant] : [])],
+        attendees: [booking.email, ...consultants],
       });
       meetLink = meeting.meetLink;
       await dbUpdate(`inquiries?id=eq.${booking.id}`, {
@@ -126,7 +127,9 @@ export async function runBookingAutomation(booking: Booking, settings: BookingSe
         when: { day, time: span, zone: `${zone} · ${year}`, style: "card", footer: { label: "Topic", value: booking.service } },
         primary: meetLink ? { label: "Join Google Meet", href: meetLink } : undefined,
         secondary: { label: "Add to Google Calendar", href: calendarLink(booking, end, meetLink) },
-        linkNote: meetLink ? meetLink.replace(/^https?:\/\//, "") : "Your Google Meet link will follow shortly.",
+        linkNote: meetLink
+          ? meetLink.replace(/^https?:\/\//, "")
+          : "We will email you the Google Meet link before your consultation.",
         outro: `Need another time? Just reply to this email or write to ${contact.email}.`,
       });
       await sendEmail({ to: booking.email, replyTo: consultant || contact.email, subject, ...mail });
@@ -135,8 +138,28 @@ export async function runBookingAutomation(booking: Booking, settings: BookingSe
     }
   }
 
+  // 4b. Consultant: no Meet link could be made, so they must send one by hand.
+  if (canEmail && consultants.length && !meetLink) {
+    try {
+      const subject = `Action needed: send a Meet link to ${booking.name}, ${longDate(booking.date)} ${booking.time}`;
+      const mail = taamEmail({
+        subject,
+        preheader: `No Google Meet link was created for ${booking.name}. Please send one.`,
+        hero: "details",
+        eyebrow: "Action needed",
+        headline: ["SEND A", "LINK."],
+        intro: `The Google Meet link for ${booking.name} could not be created automatically. ${firstName} was told the link will follow by email, so please create a meeting and send it to them.`,
+        when: { day, time: span, zone: `${zone} · ${year}`, style: "card", footer: { label: "With", value: `${booking.name} · ${booking.email}`, href: `mailto:${booking.email}` } },
+        secondary: { label: `Email ${firstName}`, href: `mailto:${booking.email}` },
+      });
+      await sendEmail({ to: consultants, replyTo: booking.email, subject, ...mail });
+    } catch (error) {
+      problems.push(`consultant missing-link email: ${String(error)}`);
+    }
+  }
+
   // 4. Consultant: the meeting link.
-  if (canEmail && consultant && meetLink) {
+  if (canEmail && consultants.length && meetLink) {
     try {
       const subject = `Google Meet link: ${booking.name}, ${longDate(booking.date)} ${booking.time}`;
       const mail = taamEmail({
@@ -150,7 +173,7 @@ export async function runBookingAutomation(booking: Booking, settings: BookingSe
         primary: { label: "Join Google Meet", href: meetLink },
         linkNote: meetLink.replace(/^https?:\/\//, ""),
       });
-      await sendEmail({ to: consultant, replyTo: booking.email, subject, ...mail });
+      await sendEmail({ to: consultants, replyTo: booking.email, subject, ...mail });
     } catch (error) {
       problems.push(`consultant meeting email: ${String(error)}`);
     }

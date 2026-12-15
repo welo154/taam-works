@@ -149,3 +149,17 @@ export async function loadAvailability(now = new Date()) {
   const booked = ready ? await bookedStarts(now) : new Set<number>();
   return { settings, ready, availability: openSlots(settings, booked, now) };
 }
+
+/** The consultant email setting can hold several addresses, separated by commas. */
+export function consultantEmailList(value: string): string[] {
+  const seen = new Set<string>();
+  return value
+    .split(/[,;\s]+/)
+    .map((address) => address.trim())
+    .filter((address) => {
+      const key = address.toLowerCase();
+      if (!address || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+}

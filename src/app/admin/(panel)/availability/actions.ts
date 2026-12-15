@@ -6,6 +6,7 @@ import { emailConfigured, sendEmail } from "@/lib/booking/email";
 import { taamEmail } from "@/lib/booking/email-template";
 import {
   cleanWeekly,
+  consultantEmailList,
   toRow,
   type BookingSettings,
 } from "@/lib/booking/settings";
@@ -33,10 +34,12 @@ export async function saveAvailability(input: BookingSettings): Promise<ActionRe
   if (!whole(input.maxDaysAhead, 1, 365)) {
     return { ok: false, error: "Booking window must be between 1 and 365 days." };
   }
-  const consultantEmail = input.consultantEmail.trim();
-  if (consultantEmail && !EMAIL.test(consultantEmail)) {
-    return { ok: false, error: "Enter a valid email for the consultant." };
+  const consultantEmails = consultantEmailList(input.consultantEmail);
+  const badEmail = consultantEmails.find((address) => !EMAIL.test(address));
+  if (badEmail) {
+    return { ok: false, error: `"${badEmail}" is not a valid email. Separate addresses with commas.` };
   }
+  const consultantEmail = consultantEmails.join(", ");
 
   const settings: BookingSettings = {
     timezone: input.timezone,
@@ -70,14 +73,16 @@ export async function saveAvailability(input: BookingSettings): Promise<ActionRe
 
 export async function sendTestEmail(to: string): Promise<ActionResult> {
   if (!(await isAdmin())) return { ok: false, error: SIGNED_OUT };
-  const address = to.trim();
-  if (!EMAIL.test(address)) return { ok: false, error: "Enter the consultant email first." };
+  const addresses = consultantEmailList(to);
+  if (!addresses.length || addresses.some((address) => !EMAIL.test(address))) {
+    return { ok: false, error: "Enter the consultant email first." };
+  }
   if (!emailConfigured()) {
     return { ok: false, error: "Email is not connected yet: add RESEND_API_KEY in Vercel." };
   }
   try {
     await sendEmail({
-      to: address,
+      to: addresses,
       subject: "TAAM Works booking emails are working",
       ...taamEmail({
         subject: "TAAM Works booking emails are working",
@@ -88,7 +93,7 @@ export async function sendTestEmail(to: string): Promise<ActionResult> {
         intro: "This is a test from the TAAM Works dashboard. Booking confirmations will look like this.",
       }),
     });
-    return { ok: true, message: `Test email sent to ${address}.` };
+    return { ok: true, message: `Test email sent to ${addresses.join(" and ")}.` };
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : String(error) };
   }

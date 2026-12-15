@@ -12,7 +12,7 @@ export function emailFrom() {
 }
 
 export type Email = {
-  to: string;
+  to: string | string[];
   subject: string;
   html: string;
   text: string;
@@ -30,7 +30,7 @@ export async function sendEmail(email: Email) {
     },
     body: JSON.stringify({
       from: emailFrom(),
-      to: [email.to],
+      to: Array.isArray(email.to) ? email.to : [email.to],
       subject: email.subject,
       html: email.html,
       text: email.text,

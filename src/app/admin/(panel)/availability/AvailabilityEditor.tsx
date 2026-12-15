@@ -120,7 +120,7 @@ export function AvailabilityEditor({
               startTesting(async () => setResult(await sendTestEmail(settings.consultantEmail)))
             }
           >
-            {testing ? "Sending…" : "Send a test email to the consultant"}
+            {testing ? "Sending…" : "Send a test email to the consultants"}
           </button>
         </div>
       </section>
@@ -128,7 +128,7 @@ export function AvailabilityEditor({
       <section className={cardPad}>
         <h2 className={sectionTitle}>Who consults</h2>
         <p className={hint}>
-          This person gets the booking details, then the Google Meet link.
+          These people get the booking details, then the Google Meet link. For more than one email, separate them with commas.
         </p>
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <label className={label}>
@@ -141,12 +141,14 @@ export function AvailabilityEditor({
             />
           </label>
           <label className={label}>
-            Email
+            Emails
             <input
               className={input}
-              type="email"
+              type="text"
+              inputMode="email"
+              autoComplete="off"
               value={settings.consultantEmail}
-              placeholder="consultant@taamworks.com"
+              placeholder="consultant@taamworks.com, partner@taamworks.com"
               onChange={(event) => set("consultantEmail", event.target.value)}
             />
           </label>
