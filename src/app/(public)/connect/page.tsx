@@ -3,9 +3,10 @@ import { ConsultationForm } from "@/components/consultation/ConsultationForm";
 import { connectCta, consultation } from "@/content/site";
 
 export const metadata: Metadata = {
-  title: "Connect",
+  title: "Contact - Book a Free Consultation",
   description:
-    "Book a free consultation with TAAM Works. Submitting this form is a request, not a confirmed appointment.",
+    "Contact TaamWorks and book a free consultation about branding, digital products, events, or spaces.",
+  alternates: { canonical: "/connect" },
 };
 
 export default function ConnectPage() {

@@ -5,8 +5,9 @@ import { worksIntro } from "@/content/site";
 import { getWorksProjects } from "@/lib/projects/queries";
 
 export const metadata: Metadata = {
-  title: "Works",
+  title: "Works - Branding & Design Projects",
   description: worksIntro.lead,
+  alternates: { canonical: "/works" },
 };
 
 // Rebuilt at most every five minutes; dashboard saves refresh it at once.

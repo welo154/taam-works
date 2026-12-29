@@ -30,6 +30,13 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  async redirects() {
+    return [
+      // Early hard-coded pages, replaced by dashboard projects.
+      { source: "/works/idea", destination: "/works/idea-2", permanent: true },
+      { source: "/works/events-program", destination: "/works", permanent: true },
+    ];
+  },
   images: {
     // Temporary brand/placeholder assets are SVG until Figma exports land.
     dangerouslyAllowSVG: true,

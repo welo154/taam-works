@@ -9,23 +9,30 @@ import { ServiceGroups } from "@/components/site/ServiceGroup";
 import { StudioIntro } from "@/components/site/StudioIntro";
 import { getHomeProjects } from "@/lib/projects/queries";
 import { isComingSoon } from "@/lib/coming-soon";
+import { SHARE_IMAGE } from "@/lib/seo";
 
 const homeTitle = "TaamWorks - Design Studio";
 const homeDescription =
-  "TAAM (TaamWorks) is a design studio in London for branding, technology, events, and spaces. Search TAAM or taamworks for identities, digital products, exhibitions, and experiences.";
+  "TaamWorks (TAAM) is an interdisciplinary design studio based in London, creating brand identities, digital products, events, and spaces.";
 
 export const metadata: Metadata = {
   title: { absolute: homeTitle },
   description: homeDescription,
   alternates: { canonical: "/" },
   openGraph: {
+    type: "website",
+    siteName: "TaamWorks",
+    locale: "en_GB",
     title: homeTitle,
     description: homeDescription,
     url: "/",
+    images: [SHARE_IMAGE],
   },
   twitter: {
+    card: "summary_large_image",
     title: homeTitle,
     description: homeDescription,
+    images: [SHARE_IMAGE],
   },
 };
 

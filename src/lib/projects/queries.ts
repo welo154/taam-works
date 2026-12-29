@@ -106,6 +106,9 @@ export async function getProjectBySlug(slug: string): Promise<{
   try {
     const found = await getPublishedBySlug(slug);
     if (found) return found;
+    // Samples stand in only for an empty catalogue; otherwise an unknown slug
+    // is a real 404, not a public placeholder page.
+    if ((await listPublished("works")).length > 0) return null;
   } catch (error) {
     console.error("[projects] database read failed; using samples.", error);
   }

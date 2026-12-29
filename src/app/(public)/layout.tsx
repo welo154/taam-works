@@ -6,7 +6,7 @@ import { ConnectSection } from "@/components/site/ConnectSection";
 import { LetTaamWork } from "@/components/site/LetTaamWork";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
-import { contact, siteMeta } from "@/content/site";
+import { contact, serviceGroups } from "@/content/site";
 import { isComingSoon } from "@/lib/coming-soon";
 import { getSiteUrl } from "@/lib/site-url";
 
@@ -21,13 +21,14 @@ export default function PublicLayout({
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": ["Organization", "ProfessionalService"],
+        "@type": "Organization",
+        "@id": `${siteUrl}/#organization`,
         name: "TaamWorks",
-        alternateName: ["TAAM", "taamworks", "TAAM Works", siteMeta.name],
-        url: siteUrl,
+        alternateName: ["TAAM", "TAAM Works"],
+        url: `${siteUrl}/`,
         logo: `${siteUrl}/brand/taam-wordmark.png`,
         description:
-          "TAAM (TaamWorks) is a design studio in London for branding, technology, events, and spaces.",
+          "TaamWorks (TAAM) is an interdisciplinary design studio based in London, working across design, technology, events, and spaces.",
         email: contact.email,
         telephone: contact.phone,
         address: {
@@ -35,20 +36,19 @@ export default function PublicLayout({
           addressLocality: "London",
           addressCountry: "GB",
         },
-        areaServed: "GB",
-        knowsAbout: [
-          "design studio",
-          "brand identity",
-          "TAAM",
-          "taamworks",
-        ],
+        sameAs: [contact.instagram],
+        knowsAbout: serviceGroups.flatMap((group) =>
+          group.items.map((item) => item.title),
+        ),
       },
       {
         "@type": "WebSite",
+        "@id": `${siteUrl}/#website`,
         name: "TaamWorks",
-        alternateName: ["TAAM", "taamworks", "TAAM Works"],
-        url: siteUrl,
-        description: "TaamWorks - Design Studio",
+        alternateName: ["TAAM", "TAAM Works", "taamworks.com"],
+        url: `${siteUrl}/`,
+        inLanguage: "en",
+        publisher: { "@id": `${siteUrl}/#organization` },
       },
     ],
   };
