@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
+import { showsComingSoon } from "@/components/projects/ProjectComingSoonCase";
 import { getWorksProjects } from "@/lib/projects/queries";
+import { projectImage } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/site-url";
 
 // Served from cache and rebuilt at most hourly (and whenever the dashboard
@@ -44,9 +46,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const seen = new Set<string>();
   for (const project of projects) {
-    if (seen.has(project.slug)) continue;
+    if (seen.has(project.slug) || showsComingSoon(project)) continue;
     seen.add(project.slug);
-    const cover = project.cover.src;
+    const cover = projectImage(project);
     entries.push({
       url: `${siteUrl}/works/${project.slug}`,
       lastModified: edited(project.updatedAt),
@@ -57,14 +59,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         : undefined,
     });
   }
-  if (!seen.has("idea")) {
-    entries.push({
-      url: `${siteUrl}/works/idea`,
-      lastModified: PAGES_UPDATED,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    });
-  }
-
   return entries;
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { SHARE_IMAGE } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
@@ -46,20 +47,21 @@ export const metadata: Metadata = {
     shortcut: "/brand/tab-icon-48.png",
     apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
   },
-  alternates: { canonical: "/" },
+  // No canonical here: child pages would inherit it and point Google at the
+  // homepage instead of themselves. Each page sets its own.
   openGraph: {
     type: "website",
     siteName: "TaamWorks",
     locale: "en_GB",
     title: "TaamWorks - Design Studio",
     description,
-    images: [{ url: "/brand/taam-wordmark.png", width: 641, height: 280 }],
+    images: [SHARE_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "TaamWorks - Design Studio",
     description,
-    images: ["/brand/taam-wordmark.png"],
+    images: [SHARE_IMAGE],
   },
   robots: {
     index: true,

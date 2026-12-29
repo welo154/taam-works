@@ -7,6 +7,7 @@ import {
 } from "@/components/projects/ProjectComingSoonCase";
 import { toNextProject } from "@/lib/projects/next-project";
 import { getProjectBySlug } from "@/lib/projects/queries";
+import { projectImage, SHARE_IMAGE, snippet } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/site-url";
 
 type PageProps = {
@@ -31,8 +32,9 @@ export async function generateMetadata({
     return projectMetadata(
       project.seoTitle ?? project.title,
       project.seoDescription ?? project.description,
-      project.cover.src,
+      projectImage(project),
       slug,
+      showsComingSoon(project),
     );
   } catch {
     return { title: "Project" };
@@ -42,16 +44,19 @@ export async function generateMetadata({
 function projectMetadata(
   title: string,
   description: string,
-  cover: string,
+  cover: string | undefined,
   slug: string,
+  comingSoon: boolean,
 ): Metadata {
-  const summary = description.replace(/\s+/g, " ").trim().slice(0, 160);
-  const images = cover ? [cover] : undefined;
+  const summary = snippet(description) || `${title}, a project by TaamWorks.`;
+  const images = [cover ?? SHARE_IMAGE];
   return {
     title,
     description: summary,
     alternates: { canonical: `/works/${slug}` },
-    openGraph: { type: "article", title, description: summary, images },
+    // Placeholder pages stay out of search until the project has content.
+    ...(comingSoon ? { robots: { index: false, follow: true } } : {}),
+    openGraph: { type: "article", siteName: "TaamWorks", title, description: summary, images },
     twitter: { card: "summary_large_image", title, description: summary, images },
   };
 }
@@ -67,7 +72,7 @@ function ProjectJsonLd({
   title: string;
   description: string;
   slug: string;
-  image: string;
+  image: string | undefined;
   year: number | null;
   tags: string[];
 }) {
@@ -78,10 +83,14 @@ function ProjectJsonLd({
     name: title,
     description,
     url: `${siteUrl}/works/${slug}`,
-    image: image.startsWith("/") ? `${siteUrl}${image}` : image,
+    image: image?.startsWith("/") ? `${siteUrl}${image}` : image,
     dateCreated: year ? String(year) : undefined,
     keywords: tags.length ? tags.join(", ") : undefined,
-    creator: { "@type": "Organization", name: "TAAM Works", url: siteUrl },
+    creator: {
+      "@type": "Organization",
+      "@id": `${siteUrl}/#organization`,
+      name: "TaamWorks",
+    },
   };
   return (
     <script
@@ -105,7 +114,7 @@ export default async function ProjectPage({ params }: PageProps) {
         title={project.title}
         description={project.description}
         slug={slug}
-        image={project.cover.src}
+        image={projectImage(project)}
         year={project.projectYear}
         tags={project.tags}
       />
